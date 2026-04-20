@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>飞凯材料 (300398) - 多Agent投资决策报告</title>
+    <style>
+        :root {
+            --primary: #1a73e8;
+            --secondary: #34a853;
+            --warning: #fbbc04;
+            --danger: #ea4335;
+            --info: #4285f4;
+            --bg: #f0f2f5;
+            --card: #ffffff;
+            --text: #1a1a2e;
+            --text-secondary: #5f6368;
+            --border: #e0e0e0;
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: var(--bg); color: var(--text); line-height: 1.6; }
+        .header { background: linear-gradient(135deg, #1a73e8, #0d47a1); color: white; padding: 30px 40px; }
+        .header h1 { font-size: 28px; margin-bottom: 8px; }
+        .header .subtitle { opacity: 0.9; font-size: 14px; }
+        .header .price-bar { display: flex; align-items: center; gap: 20px; margin-top: 15px; }
+        .header .price { font-size: 36px; font-weight: bold; }
+        .header .change { font-size: 18px; background: rgba(255,255,255,0.2); padding: 4px 12px; border-radius: 4px; }
+        .container { max-width: 1400px; margin: 0 auto; padding: 20px; }
+        .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 16px; margin-bottom: 20px; }
+        .card { background: var(--card); border-radius: 12px; padding: 20px; box-shadow: 0 1px 3px rgba(0,0,0,0.08); }
+        .card h2 { font-size: 16px; color: var(--text-secondary); margin-bottom: 12px; display: flex; align-items: center; gap: 8px; }
+        .card h2 .icon { font-size: 20px; }
+        .rating { display: inline-block; padding: 4px 12px; border-radius: 20px; font-weight: bold; font-size: 14px; }
+        .rating-a { background: #e8f5e9; color: #2e7d32; }
+        .rating-b { background: #e3f2fd; color: #1565c0; }
+        .rating-c { background: #fff3e0; color: #e65100; }
+        .rating-d { background: #fce4ec; color: #c62828; }
+        table { width: 100%; border-collapse: collapse; font-size: 13px; }
+        th, td { padding: 8px 10px; text-align: left; border-bottom: 1px solid var(--border); }
+        th { background: #f8f9fa; font-weight: 600; color: var(--text-secondary); }
+        .positive { color: #2e7d32; font-weight: 600; }
+        .negative { color: #c62828; font-weight: 600; }
+        .neutral { color: #e65100; }
+        .decision-box { background: linear-gradient(135deg, #e8f5e9, #f1f8e9); border: 2px solid #43a047; border-radius: 12px; padding: 24px; margin-bottom: 20px; }
+        .decision-box h2 { color: #2e7d32; font-size: 20px; margin-bottom: 16px; }
+        .score-bar { height: 8px; background: #e0e0e0; border-radius: 4px; overflow: hidden; margin-top: 4px; }
+        .score-fill { height: 100%; border-radius: 4px; transition: width 0.5s; }
+        .agent-row { display: flex; justify-content: space-between; align-items: center; padding: 8px 0; border-bottom: 1px solid var(--border); }
+        .agent-row:last-child { border: none; }
+        .tag { display: inline-block; padding: 2px 8px; border-radius: 4px; font-size: 12px; margin: 2px; }
+        .tag-green { background: #e8f5e9; color: #2e7d32; }
+        .tag-red { background: #fce4ec; color: #c62828; }
+        .tag-blue { background: #e3f2fd; color: #1565c0; }
+        .tag-orange { background: #fff3e0; color: #e65100; }
+        .phase-timeline { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 20px; }
+        .phase-item { padding: 8px 16px; border-radius: 20px; font-size: 13px; font-weight: 600; }
+        .phase-done { background: #e8f5e9; color: #2e7d32; }
+        .phase-skip { background: #f5f5f5; color: #9e9e9e; }
+        .meta { font-size: 12px; color: var(--text-secondary); margin-top: 12px; }
+        .wide { grid-column: 1 / -1; }
+        .flex-between { display: flex; justify-content: space-between; align-items: center; }
+        @media (max-width: 768px) { .grid { grid-template-columns: 1fr; } .header .price-bar { flex-direction: column; align-items: flex-start; } }
+    </style>
+</head>
+<body>
+
+<div class="header">
+    <h1>飞凯材料 (300398.SZ)</h1>
+    <div class="subtitle">上海飞凯材料科技股份有限公司 | 化学原料和化学制品制造业 | 深交所创业板 | 会话ID: 20260420_122923</div>
+    <div class="price-bar">
+        <span class="price">¥30.13</span>
+        <span class="change">+3.01%</span>
+        <span style="opacity:0.8">2026-04-20 | 成交额 9.39亿 | 换手率 5.56%</span>
+    </div>
+</div>
+
+<div class="container">
+
+<!-- Phase Timeline -->
+<div class="phase-timeline">
+    <div class="phase-item phase-done">Phase 1 数据采集 ✓</div>
+    <div class="phase-item phase-done">Phase 2 并行分析 ✓</div>
+    <div class="phase-item phase-skip">Phase 3 辩论（未触发）</div>
+    <div class="phase-item phase-done">Phase 4 交易+风控 ✓</div>
+    <div class="phase-item phase-done">Phase 5 最终决策 ✓</div>
+    <div class="phase-item phase-done">Phase 6 评估 ✓</div>
+</div>
+
+<!-- Final Decision -->
+<div class="decision-box">
+    <h2>📋 最终投资决策</h2>
+    <div class="grid" style="margin:0">
+        <div>
+            <table>
+                <tr><th>投资评级</th><td><strong style="font-size:18px;color:#2e7d32">增持</strong></td></tr>
+                <tr><th>仓位上限</th><td><strong>40%（分3批建仓）</strong></td></tr>
+                <tr><th>12个月目标价</th><td class="positive">32 - 36 元</td></tr>
+                <tr><th>24-36个月目标价</th><td class="positive">35 - 43 元</td></tr>
+                <tr><th>止损线</th><td class="negative">24.80 元（-18%）</td></tr>
+                <tr><th>综合评分</th><td><strong>6.61 / 10</strong></td></tr>
+            </table>
+        </div>
+        <div>
+            <h3 style="margin-bottom:8px;font-size:14px;color:#5f6368">分批建仓计划</h3>
+            <table>
+                <tr><th>批次</th><th>价位</th><th>仓位</th></tr>
+                <tr><td>第一批（当前）</td><td>30.00-30.50</td><td>15%</td></tr>
+                <tr><td>第二批（回调）</td><td>28.00-29.00</td><td>15%</td></tr>
+                <tr><td>第三批（深回调）</td><td>26.00-27.00</td><td>10%</td></tr>
+            </table>
+            <div style="margin-top:8px;font-size:12px;color:#5f6368">最大单笔亏损 ≤ 总资金 7%</div>
+        </div>
+    </div>
+</div>
+
+<!-- Key Metrics -->
+<div class="grid">
+    <div class="card">
+        <h2><span class="icon">📊</span> 核心财务指标 (2025Q3)</h2>
+        <table>
+            <tr><td>营收(三季度)</td><td class="positive">23.42亿 (+7.9%)</td></tr>
+            <tr><td>净利润(三季度)</td><td class="positive">2.91亿 (+41.3%)</td></tr>
+            <tr><td>毛利率</td><td>36.16%</td></tr>
+            <tr><td>净利率</td><td>13.21%</td></tr>
+            <tr><td>ROE</td><td>6.43%</td></tr>
+            <tr><td>资产负债率</td><td class="positive">27.41%（极低）</td></tr>
+        </table>
+    </div>
+    <div class="card">
+        <h2><span class="icon">💰</span> 估值指标</h2>
+        <table>
+            <tr><td>PE (TTM年化)</td><td class="neutral">42.64x</td></tr>
+            <tr><td>PB</td><td>3.47x</td></tr>
+            <tr><td>PEG</td><td>~1.03</td></tr>
+            <tr><td>市值</td><td>170.8亿</td></tr>
+            <tr><td>行业中位数PE</td><td>30-35x</td></tr>
+            <tr><td>估值判断</td><td class="neutral">合理偏高</td></tr>
+        </table>
+    </div>
+    <div class="card">
+        <h2><span class="icon">🎯</span> 盈利预测</h2>
+        <table>
+            <tr><th>年度</th><th>营收(亿)</th><th>净利(亿)</th><th>EPS</th></tr>
+            <tr><td>2024A</td><td>29.18</td><td>2.47</td><td>0.44</td></tr>
+            <tr><td>2025E</td><td>32.0</td><td>3.90</td><td>0.69</td></tr>
+            <tr><td>2026E</td><td>37.0</td><td>4.80</td><td>0.85</td></tr>
+            <tr><td>2027E</td><td>43.5</td><td>6.10</td><td>1.08</td></tr>
+        </table>
+    </div>
+</div>
+
+<!-- Agent Reports -->
+<div class="grid">
+    <div class="card">
+        <h2><span class="icon">🌍</span> 宏观分析师</h2>
+        <div class="flex-between">
+            <span class="rating rating-b">评级 B</span>
+            <span style="font-size:13px;color:#5f6368">信心度 72%</span>
+        </div>
+        <p style="margin-top:10px;font-size:13px">宏观环境偏利好，经济温和复苏叠加稳健偏松货币政策为成长股提供支撑，<strong>中日半导体材料管制升级</strong>是飞凯材料独特的结构性催化剂</p>
+        <div style="margin-top:10px">
+            <span class="tag tag-green">经济周期: B</span>
+            <span class="tag tag-green">货币政策: B</span>
+            <span class="tag tag-orange">A股估值: C</span>
+            <span class="tag tag-green">地缘政治: B+</span>
+        </div>
+        <div style="margin-top:8px;font-size:12px;color:#e65100">⚠ 宏观数据为推测值，非精确数据</div>
+    </div>
+    <div class="card">
+        <h2><span class="icon">🏭</span> 行业分析师</h2>
+        <div class="flex-between">
+            <span class="rating rating-b">评级 B+</span>
+            <span style="font-size:13px;color:#5f6368">信心度 70%</span>
+        </div>
+        <p style="margin-top:10px;font-size:13px"><strong>双轮驱动</strong>：光纤涂料（全球30%市占率）+ 半导体材料进口替代。2025-2027年净利润CAGR约25-30%</p>
+        <div style="margin-top:10px">
+            <span class="tag tag-green">行业吸引力: B+</span>
+            <span class="tag tag-green">护城河: 中强</span>
+            <span class="tag tag-blue">目标价: 32-36元</span>
+        </div>
+        <div style="margin-top:8px;font-size:12px">核心驱动: AI光纤需求(40%) + 半导体替代(35%)</div>
+    </div>
+    <div class="card">
+        <h2><span class="icon">📈</span> 财务分析师</h2>
+        <div class="flex-between">
+            <span class="rating rating-b">评级 B+</span>
+            <span style="font-size:13px;color:#5f6368">信心度 68%</span>
+        </div>
+        <p style="margin-top:10px;font-size:13px">财务质量优秀（现金流含量134%、低负债），但PE偏高已<strong>price-in至2026-2027年业绩</strong>，安全边际不充裕</p>
+        <div style="margin-top:10px">
+            <span class="tag tag-green">财务健康: B+</span>
+            <span class="tag tag-orange">估值: 合理偏高</span>
+            <span class="tag tag-orange">Price-in: 部分透支</span>
+        </div>
+        <div style="margin-top:8px;font-size:12px;color:#e65100">⚠ 2025年年报缺失</div>
+    </div>
+</div>
+
+<div class="grid">
+    <div class="card">
+        <h2><span class="icon">💹</span> 交易员</h2>
+        <div class="flex-between">
+            <span class="rating rating-c">评级 C+</span>
+            <span style="font-size:13px;color:#5f6368">信心度 62%</span>
+        </div>
+        <p style="margin-top:10px;font-size:13px">近10日主力净流入1.13亿（方向偏多），4/16单日净流入1.41亿。但30元追高<strong>赔率仅1.1:1</strong>，建议等回调</p>
+        <div style="margin-top:10px">
+            <span class="tag tag-blue">期望收益: +8.8%</span>
+            <span class="tag tag-orange">赔率: 1.1:1</span>
+            <span class="tag tag-green">中线看多</span>
+        </div>
+    </div>
+    <div class="card">
+        <h2><span class="icon">🛡️</span> 风控官</h2>
+        <div class="flex-between">
+            <span class="rating rating-c">评级 C+</span>
+            <span style="font-size:13px;color:#5f6368">信心度 65%</span>
+        </div>
+        <p style="margin-top:10px;font-size:13px"><strong>不行使一票否决权</strong>，但要求仓位从60-70%下调至≤40%。识别出系统性乐观偏误</p>
+        <div style="margin-top:10px">
+            <span class="tag tag-green">基本面: 低风险</span>
+            <span class="tag tag-red">估值风险: 中高</span>
+            <span class="tag tag-orange">认知偏误: 中高</span>
+        </div>
+        <div style="margin-top:8px;font-size:12px;color:#c62828">止损线: 24.80元 | 最大亏损: ≤7%</div>
+    </div>
+    <div class="card">
+        <h2><span class="icon">⭐</span> 系统评估</h2>
+        <div class="flex-between">
+            <span style="font-size:24px;font-weight:bold;color:#1a73e8">7.3/10</span>
+            <span style="font-size:13px;color:#5f6368">系统整体评分</span>
+        </div>
+        <div style="margin-top:12px">
+            <div class="agent-row"><span>信息检索员</span><span>6.2</span></div>
+            <div class="agent-row"><span>宏观分析师</span><span>7.0</span></div>
+            <div class="agent-row"><span>行业分析师</span><span>7.3</span></div>
+            <div class="agent-row"><span>财务分析师</span><span>7.4</span></div>
+            <div class="agent-row"><span>交易员</span><span>7.4</span></div>
+            <div class="agent-row"><span style="font-weight:bold">风控官</span><span style="font-weight:bold;color:#2e7d32">8.0 ★</span></div>
+        </div>
+    </div>
+</div>
+
+<!-- Risk & Buy Logic -->
+<div class="grid">
+    <div class="card">
+        <h2><span class="icon">✅</span> 核心买入逻辑</h2>
+        <ol style="padding-left:20px;font-size:13px;line-height:2">
+            <li><strong>光纤涂料全球寡头</strong>：30%市占率 + AI算力拉动量价齐升</li>
+            <li><strong>半导体材料进口替代</strong>：中日管制催化，3-5年增量空间巨大</li>
+            <li><strong>业绩拐点确认</strong>：2024年+119%，2025年+41%持续高增长</li>
+        </ol>
+    </div>
+    <div class="card">
+        <h2><span class="icon">⚠️</span> 核心风险</h2>
+        <ol style="padding-left:20px;font-size:13px;line-height:2;color:#c62828">
+            <li>PE 42.6x偏高，已price-in至2026-2027年业绩</li>
+            <li>半导体材料放量节奏可能慢于市场预期</li>
+            <li>机构持仓极低（0.20%），估值中枢受限</li>
+            <li>系统内存在认知偏误（一致看多）</li>
+            <li>中日关系变化是最大不确定性</li>
+        </ol>
+    </div>
+</div>
+
+<!-- Shareholders & Fund Flow -->
+<div class="grid">
+    <div class="card">
+        <h2><span class="icon">👥</span> 股东结构</h2>
+        <table>
+            <tr><th>股东</th><th>持股比例</th><th>变动</th></tr>
+            <tr><td>飞凯控股</td><td>20.86%</td><td>不变</td></tr>
+            <tr><td>上海半导体装备材料产业基金</td><td>4.67%</td><td>不变</td></tr>
+            <tr><td>北京联科斯凯</td><td>1.79%</td><td class="negative">-10万</td></tr>
+            <tr><td>香港中央结算</td><td>0.60%</td><td class="positive">+91.98万</td></tr>
+            <tr><td>北京德乐管理</td><td>0.40%</td><td class="positive">新进</td></tr>
+        </table>
+        <div class="meta">股东人数: 6.66万户 | 筹码集中度: 非常分散 | 机构持仓: 0.20%</div>
+    </div>
+    <div class="card">
+        <h2><span class="icon">💰</span> 近期资金流向</h2>
+        <table>
+            <tr><th>日期</th><th>收盘价</th><th>涨跌幅</th><th>主力净流入</th></tr>
+            <tr><td>04-16</td><td>29.20</td><td class="positive">+5.57%</td><td class="positive">+1.41亿</td></tr>
+            <tr><td>04-15</td><td>27.66</td><td class="negative">-2.64%</td><td class="negative">-7274万</td></tr>
+            <tr><td>04-14</td><td>28.41</td><td class="positive">+2.45%</td><td class="positive">+5240万</td></tr>
+            <tr><td>04-13</td><td>27.73</td><td class="positive">+3.32%</td><td class="positive">+5864万</td></tr>
+            <tr><td>04-10</td><td>26.84</td><td class="negative">-1.58%</td><td class="negative">-9278万</td></tr>
+            <tr><td>04-08</td><td>27.69</td><td class="positive">+5.97%</td><td class="positive">+7319万</td></tr>
+        </table>
+        <div class="meta">10日累计主力净流入: +1.13亿元</div>
+    </div>
+</div>
+
+<!-- Monitor Triggers -->
+<div class="card wide" style="margin-bottom:20px">
+    <h2><span class="icon">🔔</span> 关键监控触发器</h2>
+    <table>
+        <tr><th>触发条件</th><th>动作</th><th>优先级</th></tr>
+        <tr><td class="negative">股价跌破24.80元</td><td>无条件止损清仓</td><td><span class="tag tag-red">P0</span></td></tr>
+        <tr><td>2025年年报净利润低于3.5亿</td><td>减仓至20%</td><td><span class="tag tag-red">P0</span></td></tr>
+        <tr><td>中日关系出现实质性缓和信号</td><td>减仓至20%并重新评估</td><td><span class="tag tag-orange">P1</span></td></tr>
+        <tr><td>大股东减持公告</td><td>立即减仓50%</td><td><span class="tag tag-red">P0</span></td></tr>
+        <tr><td>半导体材料季度营收增速&lt;15%</td><td>下调目标价并考虑减仓</td><td><span class="tag tag-orange">P1</span></td></tr>
+        <tr><td class="positive">股价升至36元+</td><td>分批止盈至20%仓位</td><td><span class="tag tag-blue">P1</span></td></tr>
+        <tr><td class="positive">机构开始建仓</td><td>正面信号，可适度加仓</td><td><span class="tag tag-green">P2</span></td></tr>
+    </table>
+</div>
+
+<div class="meta" style="text-align:center;padding:20px">
+    多Agent投资决策系统 | 飞凯材料 (300398) | 生成时间: 2026-04-20 | 系统评分: 7.3/10<br>
+    <em>本报告由AI多Agent系统自动生成，仅供参考，不构成投资建议</em>
+</div>
+
+</div>
+</body>
+</html>

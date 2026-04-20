@@ -1,0 +1,68 @@
+{
+  "target_company": "世运电路",
+  "stock_code": "603920",
+  "request_time": "2026-04-14T14:44:09.854597",
+  "current_phase": "PHASE_4_FINAL_DECISION",
+  "agents": {},
+  "data_fetcher_report": "/Users/jiamengyu/ComateProjects/comate-zulu-demo/financial_analyst_system/reports/data_603920_20260414_144409.md",
+  "zsxq_report": "/Users/jiamengyu/ComateProjects/comate-zulu-demo/financial_analyst_system/reports/01_zsxq_世运电路.md",
+  "pending_queries": [],
+  "decision": null,
+  "final_report": null,
+  "data_fetcher_raw": {
+    "meta": {
+      "stock_code": "603920",
+      "stock_name": "广东世运电路科技股份有限公司",
+      "fetch_time": "2026-04-14T14:44:09.854743"
+    },
+    "sources": {
+      "company_profile": "akshare.stock_profile_cninfo",
+      "fund_flow": "akshare.stock_individual_fund_flow",
+      "kline_daily": "akshare.stock_individual_fund_flow(kline_backup)",
+      "yjbb_20241231": "akshare.stock_yjbb_em_20241231",
+      "yjkb_20241231": "akshare.stock_yjkb_em_20241231",
+      "yjbb_20250331": "akshare.stock_yjbb_em_20250331",
+      "financial_abstract": "akshare.stock_financial_abstract",
+      "balance_sheet": "akshare.stock_financial_report_sina",
+      "lhb": "akshare.stock_lhb_detail_daily_sina",
+      "shareholder_data": "playwright.eastmoney_f10"
+    },
+    "errors": [
+      {
+        "key": "kline_daily",
+        "source": "akshare.stock_zh_a_hist",
+        "error": "('Connection aborted.', RemoteDisconnected('Remote end closed connection without response'))",
+        "time": "2026-04-14T14:44:30.540602"
+      }
+    ],
+    "company_profile": {
+      "公司名称": "广东世运电路科技股份有限公司",
+      "英文名称": "Olympic Circuit Technology Co., Ltd.",
+      "曾用简称": null,
+      "A股代码": "603920",
+      "A股简称": "世运电路",
+      "B股代码": null,
+      "B股简称": null,
+      "H股代码": null,
+      "H股简称": null,
+      "入选指数": "国证Ａ指,巨潮小盘,上证380,中证500",
+      "所属市场": "上交所",
+      "所属行业": "计算机、通信和其他电子设备制造业",
+      "法人代表": "林育成",
+      "注册资金": 72059.2317,
+      "成立日期": "2005-05-11",
+      "上市日期": "2017-04-26",
+      "官方网站": "www.olympicpcb.cn",
+      "电子邮箱": "olympic@olympicpcb.com",
+      "联系电话": "0750-8911888",
+      "传真": "0750-8919888",
+      "注册地址": "广东省鹤山市共和镇世运路8号",
+      "办公地址": "广东省鹤山市共和镇世运路8号",
+      "邮政编码": "529728",
+      "主营业务": "各类印制电路板(PCB)的研发、生产与销售。",
+      "经营范围": "研发、生产、销售线路板（含高密度互连积层板、柔性线路板）及混合集成电路，电子产品，电子元器件；自产产品及其辅料进出口；技术进出口；自产产品售后服务、技术服务及咨询服务（上述不涉及国营贸易管理商品，涉及配额许可证管理、专项规定管理的商品，按国家有关规定办理；涉及专项规定、许可经营的，按国家有关规定办理）。（依法须经批准的项目，经相关部门批准后方可开展经营活动。）",
+      "机构简介": "发行人前身为鹤山市世运电路科技有限公司，成立于2005年5月11日。2012年11月9日，鹤山世运董事会通过《关于鹤山市世运电路科技有限公司整体变更为股份公司的议案》，同意鹤山世运由有限责任公司整体变更为股份有限公司，股份公司名称为“广东世运电路科技股份有限公司”；同意将鹤山世运按截至2012年5月31日经审计的账面净资产449,389,129.01元中的313,000,000.00元按1：1的比例折为31,300万股普通股，每股面值人民币1.00元，其余136,389,129.01元计入股份公司资本公积。2013年5月15日，天健会计师事务所出具了天健验【2013】3-12号《验资报告》，对鹤山世运整体变更设立股份公司的出资情况进行了审验。2013年5月24日，公司在江门市工商行政管理局领取了企业法人营业执照，注册号为440700400008504，注册资本31,300万元，公司名称变更为广东世运电路科技股份有限公司。"
+    },
+    "fund_flow": [
+      {
+        "日期": 

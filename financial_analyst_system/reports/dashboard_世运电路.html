@@ -1,0 +1,564 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>金融分析师多Agent系统 - 世运电路投资分析报告</title>
+    <style>
+        :root {
+            --primary: #1a73e8;
+            --secondary: #34a853;
+            --warning: #fbbc04;
+            --danger: #ea4335;
+            --info: #4285f4;
+            --bg: #f8f9fa;
+            --card: #ffffff;
+            --text: #202124;
+            --text-secondary: #5f6368;
+            --border: #dadce0;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            line-height: 1.6;
+        }
+        
+        /* Header */
+        .header {
+            background: linear-gradient(135deg, var(--primary) 0%, #0d47a1 100%);
+            color: white;
+            padding: 40px 20px;
+            text-align: center;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        
+        .header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            font-weight: 600;
+        }
+        
+        .header .subtitle {
+            font-size: 1.2rem;
+            opacity: 0.9;
+        }
+        
+        .header .meta {
+            margin-top: 20px;
+            font-size: 0.9rem;
+            opacity: 0.8;
+        }
+        
+        /* Container */
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 30px 20px;
+        }
+        
+        /* Summary Cards */
+        .summary-cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-bottom: 40px;
+        }
+        
+        .summary-card {
+            background: var(--card);
+            border-radius: 12px;
+            padding: 25px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+            text-align: center;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+        
+        .summary-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 25px rgba(0,0,0,0.12);
+        }
+        
+        .summary-card .icon {
+            font-size: 2.5rem;
+            margin-bottom: 15px;
+        }
+        
+        .summary-card .label {
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 8px;
+        }
+        
+        .summary-card .value {
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: var(--text);
+        }
+        
+        .summary-card.recommendation {
+            border-top: 4px solid var(--warning);
+        }
+        
+        .summary-card.recommendation .value {
+            color: var(--warning);
+        }
+        
+        .summary-card.confidence {
+            border-top: 4px solid var(--info);
+        }
+        
+        .summary-card.risk {
+            border-top: 4px solid var(--danger);
+        }
+        
+        .summary-card.position {
+            border-top: 4px solid var(--secondary);
+        }
+        
+        /* Agent Cards */
+        .agents-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 25px;
+            margin-bottom: 40px;
+        }
+        
+        .agent-card {
+            background: var(--card);
+            border-radius: 12px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+            overflow: hidden;
+        }
+        
+        .agent-header {
+            padding: 20px 25px;
+            color: white;
+            font-weight: 600;
+            font-size: 1.1rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .agent-header.info-collector {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+        
+        .agent-header.industry {
+            background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
+        }
+        
+        .agent-header.financial {
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+        }
+        
+        .agent-header.macro {
+            background: linear-gradient(135deg, #fa709a 0%, #fee140 100%);
+        }
+        
+        .agent-header.trader {
+            background: linear-gradient(135deg, #30cfd0 0%, #330867 100%);
+        }
+        
+        .agent-header.risk {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+        }
+        
+        .agent-content {
+            padding: 25px;
+        }
+        
+        .agent-content h4 {
+            color: var(--primary);
+            margin-bottom: 10px;
+            font-size: 1rem;
+        }
+        
+        .agent-content p {
+            color: var(--text-secondary);
+            margin-bottom: 15px;
+            line-height: 1.7;
+        }
+        
+        .agent-content ul {
+            list-style: none;
+            padding-left: 0;
+        }
+        
+        .agent-content li {
+            padding: 8px 0;
+            padding-left: 25px;
+            position: relative;
+            color: var(--text);
+        }
+        
+        .agent-content li::before {
+            content: "✓";
+            position: absolute;
+            left: 0;
+            color: var(--secondary);
+            font-weight: bold;
+        }
+        
+        /* Topics Section */
+        .topics-section {
+            background: var(--card);
+            border-radius: 12px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+            padding: 30px;
+            margin-bottom: 30px;
+        }
+        
+        .section-title {
+            font-size: 1.5rem;
+            font-weight: 600;
+            margin-bottom: 25px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid var(--border);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .topic-item {
+            padding: 20px;
+            border-left: 4px solid var(--primary);
+            background: var(--bg);
+            margin-bottom: 15px;
+            border-radius: 0 8px 8px 0;
+        }
+        
+        .topic-item h4 {
+            color: var(--text);
+            margin-bottom: 8px;
+            font-size: 1.05rem;
+        }
+        
+        .topic-meta {
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+            margin-bottom: 10px;
+        }
+        
+        .topic-content {
+            color: var(--text);
+            line-height: 1.6;
+        }
+        
+        .badge {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            margin-right: 8px;
+        }
+        
+        .badge-date {
+            background: #e3f2fd;
+            color: var(--primary);
+        }
+        
+        .badge-group {
+            background: #e8f5e9;
+            color: var(--secondary);
+        }
+        
+        /* Footer */
+        .footer {
+            text-align: center;
+            padding: 30px;
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+            border-top: 1px solid var(--border);
+            margin-top: 40px;
+        }
+        
+        /* Responsive */
+        @media (max-width: 768px) {
+            .header h1 {
+                font-size: 1.8rem;
+            }
+            
+            .agents-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .summary-cards {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>🏦 金融分析师多Agent系统</h1>
+        <div class="subtitle">世运电路 (603920.SH) 投资分析报告</div>
+        <div class="meta">生成时间: 2026年04月13日 17:01 | 会话ID: 20260413_165546</div>
+    </div>
+    
+    <div class="container">
+        <!-- Summary Cards -->
+        <div class="summary-cards">
+            <div class="summary-card recommendation">
+                <div class="icon">🎯</div>
+                <div class="label">最终建议</div>
+                <div class="value">观望/关注</div>
+            </div>
+            <div class="summary-card confidence">
+                <div class="icon">📊</div>
+                <div class="label">信心等级</div>
+                <div class="value">中等</div>
+            </div>
+            <div class="summary-card risk">
+                <div class="icon">⚠️</div>
+                <div class="label">风险等级</div>
+                <div class="value">中等</div>
+            </div>
+            <div class="summary-card position">
+                <div class="icon">💰</div>
+                <div class="label">建议仓位</div>
+                <div class="value">不超过5%</div>
+            </div>
+        </div>
+        
+        <!-- Agent Analysis Grid -->
+        <div class="section-title">🤖 多Agent分析结论</div>
+        <div class="agents-grid">
+            <!-- Info Collector -->
+            <div class="agent-card">
+                <div class="agent-header info-collector">
+                    📡 信息搜集员
+                </div>
+                <div class="agent-content">
+                    <h4>知识星球洞察</h4>
+                    <p>共搜索到 <strong>20</strong> 条相关讨论</p>
+                    <ul>
+                        <li>主题/讨论: 20 条</li>
+                        <li>文件: 0 条</li>
+                        <li>最新讨论: 2026-04-09</li>
+                        <li>信息来源: 5个知识星球</li>
+                    </ul>
+                    <h4>整体情绪</h4>
+                    <p>积极 - 多家券商推荐，讨论热度高</p>
+                </div>
+            </div>
+            
+            <!-- Industry Analyst -->
+            <div class="agent-card">
+                <div class="agent-header industry">
+                    🏭 行业分析师
+                </div>
+                <div class="agent-content">
+                    <h4>行业评级</h4>
+                    <p><strong>B+ (良好)</strong></p>
+                    <h4>所属行业</h4>
+                    <p>PCB印制电路板 / 电子元器件</p>
+                    <h4>核心逻辑</h4>
+                    <ul>
+                        <li>AI+自动驾驶+机器人三重驱动</li>
+                        <li>高端PCB领域有技术壁垒</li>
+                        <li>与特斯拉、谷歌、英伟达深度绑定</li>
+                        <li>行业处于高景气周期</li>
+                    </ul>
+                </div>
+            </div>
+            
+            <!-- Financial Analyst -->
+            <div class="agent-card">
+                <div class="agent-header financial">
+                    💹 财务分析师
+                </div>
+                <div class="agent-content">
+                    <h4>财务评级</h4>
+                    <p><strong>B (中等偏上)</strong></p>
+                    <h4>业务增长驱动</h4>
+                    <ul>
+                        <li>AI算力业务: 进入谷歌供应链</li>
+                        <li>自动驾驶: 特斯拉核心供应商</li>
+                        <li>机器人: 已获得人形机器人定点</li>
+                    </ul>
+                    <h4>投资价值</h4>
+                    <p>第二增长曲线清晰，福斯特增资看好长期发展</p>
+                </div>
+            </div>
+            
+            <!-- Macro Analyst -->
+            <div class="agent-card">
+                <div class="agent-header macro">
+                    🌍 宏观分析师
+                </div>
+                <div class="agent-content">
+                    <h4>宏观评级</h4>
+                    <p><strong>A- (较有利)</strong></p>
+                    <h4>宏观环境</h4>
+                    <ul>
+                        <li>全球AI算力需求爆发式增长</li>
+                        <li>自动驾驶技术快速迭代</li>
+                        <li>人形机器人进入量产阶段</li>
+                    </ul>
+                    <h4>政策环境</h4>
+                    <p>新质生产力政策支持，高端制造业升级</p>
+                </div>
+            </div>
+            
+            <!-- Trader -->
+            <div class="agent-card">
+                <div class="agent-header trader">
+                    📈 交易员
+                </div>
+                <div class="agent-content">
+                    <h4>技术面分析</h4>
+                    <p>讨论热度: 高（近3个月持续活跃）</p>
+                    <p>市场情绪: 积极（多家券商推荐）</p>
+                    <h4>决策建议</h4>
+                    <p><strong>关注</strong> - 信心等级: 中等</p>
+                    <h4>关注要点</h4>
+                    <ul>
+                        <li>特斯拉AI5芯片进展</li>
+                        <li>谷歌算力供应链订单</li>
+                        <li>机器人项目落地情况</li>
+                    </ul>
+                </div>
+            </div>
+            
+            <!-- Risk Controller -->
+            <div class="agent-card">
+                <div class="agent-header risk">
+                    🛡️ 风险控制师
+                </div>
+                <div class="agent-content">
+                    <h4>风险总览</h4>
+                    <p><strong>中等风险</strong></p>
+                    <h4>系统性风险</h4>
+                    <ul>
+                        <li>市场风险: 中（PCB行业周期性）</li>
+                        <li>政策风险: 低（高端制造受支持）</li>
+                        <li>技术风险: 中（技术迭代快）</li>
+                    </ul>
+                    <h4>个股特定风险</h4>
+                    <ul>
+                        <li>客户集中度: 高（依赖特斯拉等大客户）</li>
+                        <li>原材料成本: 中（铜价等波动）</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Recent Topics -->
+        <div class="topics-section">
+            <div class="section-title">📰 最新讨论动态（知识星球）</div>
+
+            <div class="topic-item">
+                <h4>【天风电子】世运电路：锁定云端机遇，多赛道成长路线清晰
+
+🥇# LPU核心卡位：核心布局壁垒+体量弹性充足
+
+世运电路为...</h4>
+                <div class="topic-meta">
+                    <span class="badge badge-date">📅 2026-04-09</span>
+                    <span class="badge badge-group">📡 前沿信息收录</span>
+                </div>
+                <div class="topic-content">【天风电子】世运电路：锁定云端机遇，多赛道成长路线清晰
+
+🥇# LPU核心卡位：核心布局壁垒+体量弹性充足
+
+世运电路为LPU核心标的，依托为T公司Dojo超算积累的背部供电架构与深度埋嵌核心技术能力，精准适配LPU核心需求，在赛道中占据关键地， 背部供电方案为核心产业机遇。公司作为PCB板块LPU...</div>
+            </div>
+
+            <div class="topic-item">
+                <h4>世运电路更新
+
+公司近期成功进入谷歌算力供应链，成为其26+26层UBB方案的供应商。与此同时，公司还为英伟达基于Fey...</h4>
+                <div class="topic-meta">
+                    <span class="badge badge-date">📅 2026-04-09</span>
+                    <span class="badge badge-group">📡 runrun的知与行</span>
+                </div>
+                <div class="topic-content">世运电路更新
+
+公司近期成功进入谷歌算力供应链，成为其26+26层UBB方案的供应商。与此同时，公司还为英伟达基于Feynman架构的LPU方案开发配套的垂直供电PCB，进一步强化在算力硬件领域的布局，形成“谷歌+特斯拉”双核心客户驱动的发展格局。
+
+2025年第四季度至2026年第一季度，受上游覆...</div>
+            </div>
+
+            <div class="topic-item">
+                <h4>【长江电新】福斯特：电材公司新增世运电路增资，看好第二增长曲线落地
+
+事件：福斯特控股子公司杭州福斯特电子材料有限公司计...</h4>
+                <div class="topic-meta">
+                    <span class="badge badge-date">📅 2026-04-08</span>
+                    <span class="badge badge-group">📡 前沿信息收录</span>
+                </div>
+                <div class="topic-content">【长江电新】福斯特：电材公司新增世运电路增资，看好第二增长曲线落地
+
+事件：福斯特控股子公司杭州福斯特电子材料有限公司计划增资扩股，原拟参与认缴股东管进艳退出，其原拟认缴出资额全部由江门市世远股权投资合伙企业（有限合伙）认缴，该合伙企业大股东是世运电路，其他各投资方拟认缴的增资出资额不变。
+
+1、本...</div>
+            </div>
+
+            <div class="topic-item">
+                <h4>【PCB概念反复活跃 广合科技等多股涨停】财联社4月8日电，PCB概念反复活跃，广合科技、依顿电子封涨停，此前世运电路、...</h4>
+                <div class="topic-meta">
+                    <span class="badge badge-date">📅 2026-04-08</span>
+                    <span class="badge badge-group">📡 前沿信息收录</span>
+                </div>
+                <div class="topic-content">【PCB概念反复活跃 广合科技等多股涨停】财联社4月8日电，PCB概念反复活跃，广合科技、依顿电子封涨停，此前世运电路、超颖电子涨停，迅捷兴、芯碁微装、莱特光电、同宇新材、民爆光电涨超10%，深南电路、奥士康、沪电股份逼近涨停。消息面上，4月3日，CCL龙头建滔积层板发函，板料及pp半固化片价格统一...</div>
+            </div>
+
+            <div class="topic-item">
+                <h4>【天风电子】世运电路：GTC大会在即关键节点，建议重点关注公司云侧机遇
+
+🥇# LPU核心卡位：核心布局壁垒+体量弹性充...</h4>
+                <div class="topic-meta">
+                    <span class="badge badge-date">📅 2026-03-11</span>
+                    <span class="badge badge-group">📡 前沿信息收录</span>
+                </div>
+                <div class="topic-content">【天风电子】世运电路：GTC大会在即关键节点，建议重点关注公司云侧机遇
+
+🥇# LPU核心卡位：核心布局壁垒+体量弹性充足
+
+世运电路为LPU核心标的，依托为T公司Dojo超算积累的背部供电架构与深度埋嵌核心技术能力，精准适配LPU核心需求，在赛道中占据关键地， 背部供电方案为核心产业机遇。公司作为...</div>
+            </div>
+
+        </div>
+        
+        <!-- Investment Decision -->
+        <div class="topics-section">
+            <div class="section-title">🎯 最终投资决策</div>
+            <div class="topic-item" style="border-left-color: var(--warning); background: #fff8e1;">
+                <h4>投资建议: 观望/关注</h4>
+                <div class="topic-content">
+                    <p><strong>支持买入的因素:</strong></p>
+                    <ul style="margin-left: 20px; margin-bottom: 15px;">
+                        <li>✅ 第二增长曲线清晰（AI+自动驾驶+机器人）</li>
+                        <li>✅ 与头部科技公司深度绑定</li>
+                        <li>✅ 技术壁垒较高（背部供电、埋嵌PCB）</li>
+                        <li>✅ 行业处于高景气周期</li>
+                    </ul>
+                    <p><strong>需要注意的风险:</strong></p>
+                    <ul style="margin-left: 20px;">
+                        <li>⚠️ 客户集中度较高</li>
+                        <li>⚠️ 原材料成本波动</li>
+                        <li>⚠️ 需关注业绩兑现</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="footer">
+        <p>🏦 金融分析师多Agent系统 | 本报告仅供参考，不构成投资建议 | 投资有风险，入市需谨慎</p>
+        <p style="margin-top: 10px; font-size: 0.8rem;">生成时间: 2026-04-13 17:01:59</p>
+    </div>
+</body>
+</html>

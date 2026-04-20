@@ -1,0 +1,588 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>世运电路 (603920) - 多Agent投资分析报告</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Noto+Sans+SC:wght@300;400;500;700&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Inter', 'Noto Sans SC', sans-serif; background: #0f172a; color: #e2e8f0; }
+        .gradient-text { background: linear-gradient(135deg, #60a5fa 0%, #a78bfa 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+        .card { background: rgba(30, 41, 59, 0.7); backdrop-filter: blur(10px); border: 1px solid rgba(148, 163, 184, 0.1); }
+        .agent-tab.active { background: rgba(59, 130, 246, 0.2); border-color: #3b82f6; color: #60a5fa; }
+        .rating-a { color: #4ade80; }
+        .rating-b { color: #60a5fa; }
+        .rating-c { color: #fbbf24; }
+        .rating-d { color: #f87171; }
+        .rating-r4 { color: #f87171; font-weight: bold; }
+        .sell { color: #f87171; }
+        .buy { color: #4ade80; }
+        .hold { color: #fbbf24; }
+        .highlight-box { background: rgba(248, 113, 113, 0.1); border-left: 3px solid #f87171; }
+        .myth-busted { background: rgba(248, 113, 113, 0.15); border: 1px solid rgba(248, 113, 113, 0.3); }
+        .fact-check { background: rgba(74, 222, 128, 0.15); border: 1px solid rgba(74, 222, 128, 0.3); }
+        .progress-bar { background: #334155; border-radius: 9999px; overflow: hidden; }
+        .progress-fill { height: 100%; border-radius: 9999px; }
+        .collapsible-content { max-height: 0; overflow: hidden; transition: max-height 0.3s ease-out; }
+        .collapsible-content.open { max-height: 50000px; }
+        table { width: 100%; border-collapse: collapse; }
+        th, td { padding: 0.75rem; text-align: left; border-bottom: 1px solid #334155; }
+        th { background: rgba(51, 65, 85, 0.5); font-weight: 600; color: #94a3b8; }
+        tr:hover { background: rgba(51, 65, 85, 0.3); }
+        .badge { display: inline-block; padding: 0.25rem 0.75rem; border-radius: 9999px; font-size: 0.75rem; font-weight: 600; }
+        .badge-red { background: rgba(248, 113, 113, 0.2); color: #f87171; }
+        .badge-green { background: rgba(74, 222, 128, 0.2); color: #4ade80; }
+        .badge-yellow { background: rgba(251, 191, 36, 0.2); color: #fbbf24; }
+        .badge-blue { background: rgba(96, 165, 250, 0.2); color: #60a5fa; }
+    </style>
+</head>
+<body class="min-h-screen">
+    <!-- Header -->
+    <header class="border-b border-slate-800 bg-slate-900/50 sticky top-0 z-50 backdrop-blur-md">
+        <div class="max-w-7xl mx-auto px-4 py-4 flex justify-between items-center">
+            <div>
+                <h1 class="text-2xl font-bold gradient-text">金融分析师多Agent系统 v2.0</h1>
+                <p class="text-slate-400 text-sm mt-1">世运电路 (603920) · 2026-04-14</p>
+            </div>
+            <div class="text-right">
+                <div class="text-3xl font-bold sell">观望 / 减仓回避</div>
+                <div class="text-slate-400 text-sm">仓位建议: 0%–10%</div>
+            </div>
+        </div>
+    </header>
+
+    <main class="max-w-7xl mx-auto px-4 py-8 space-y-8">
+        
+        <!-- Executive Summary -->
+        <section class="card rounded-2xl p-6">
+            <h2 class="text-xl font-bold mb-4 flex items-center gap-2">
+                <span class="w-8 h-8 rounded-lg bg-blue-500/20 flex items-center justify-center text-blue-400">📊</span>
+                执行摘要
+            </h2>
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-4 mb-6">
+                <div class="bg-slate-800/50 rounded-xl p-4 text-center">
+                    <div class="text-slate-400 text-xs mb-1">当前股价</div>
+                    <div class="text-2xl font-bold">55.48 元</div>
+                </div>
+                <div class="bg-slate-800/50 rounded-xl p-4 text-center">
+                    <div class="text-slate-400 text-xs mb-1">风险等级</div>
+                    <div class="text-2xl font-bold rating-r4">R4 高风险</div>
+                </div>
+                <div class="bg-slate-800/50 rounded-xl p-4 text-center">
+                    <div class="text-slate-400 text-xs mb-1">PE(TTM)</div>
+                    <div class="text-2xl font-bold rating-d">~48.9x</div>
+                </div>
+                <div class="bg-slate-800/50 rounded-xl p-4 text-center">
+                    <div class="text-slate-400 text-xs mb-1">止损位</div>
+                    <div class="text-2xl font-bold">48.00 元</div>
+                </div>
+            </div>
+            
+            <div class="highlight-box rounded-lg p-4 mb-4">
+                <p class="text-lg leading-relaxed">
+                    <strong>核心结论：</strong>世运电路的特斯拉产业链基本盘真实，但当前 <span class="rating-d font-bold">~48.9x PE</span> 已严重透支乐观预期，叠加
+                    <span class="sell font-bold">主力高位出货</span>、<span class="sell font-bold">筹码大幅分散</span> 及 
+                    <span class="sell font-bold">AI 叙事被证伪</span>，风险收益比极差。宏观分析师的"重仓"建议被行业/财务/交易三面看空的微观证据覆盖，最终建议<strong class="sell">严控仓位、减仓回避</strong>。
+                </p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div class="bg-green-500/10 rounded-lg p-4 border border-green-500/20">
+                    <h4 class="font-bold text-green-400 mb-2">✅ 看多逻辑（已被定价）</h4>
+                    <ul class="text-sm space-y-1 text-slate-300">
+                        <li>• 特斯拉产业链深度绑定十余年，汽车+储能+Dojo+机器人构成真实基本盘</li>
+                        <li>• 产品结构持续优化，毛利率从2023年21.3%改善至2024年23.09%</li>
+                        <li>• AI算力+智能汽车PCB赛道处于全球CAPEX扩张周期</li>
+                    </ul>
+                </div>
+                <div class="bg-red-500/10 rounded-lg p-4 border border-red-500/20">
+                    <h4 class="font-bold text-red-400 mb-2">⚠️ 核心风险（主导决策）</h4>
+                    <ul class="text-sm space-y-1 text-slate-300">
+                        <li>• <strong>估值严重透支：</strong>股价涨幅200%+，但业绩增速仅30%，PE/PB处历史极高分位</li>
+                        <li>• <strong>主力高位出货：</strong>股东人数从2.25万暴增至6.73万（+200%），人均持股腰斩</li>
+                        <li>• <strong>AI叙事证伪：</strong>"Google UBB""Nvidia LPU独家"被证伪为OEM连接器PCB</li>
+                    </ul>
+                </div>
+            </div>
+        </section>
+
+        <!-- Agent Consensus Matrix -->
+        <section class="card rounded-2xl p-6">
+            <h2 class="text-xl font-bold mb-4 flex items-center gap-2">
+                <span class="w-8 h-8 rounded-lg bg-purple-500/20 flex items-center justify-center text-purple-400">🎯</span>
+                Agent 共识矩阵
+            </h2>
+            <div class="overflow-x-auto">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Agent</th>
+                            <th>评级/建议</th>
+                            <th>信心</th>
+                            <th>核心关键词</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td class="font-medium">宏观分析师</td>
+                            <td><span class="badge badge-green">B / 重仓 70-80%</span></td>
+                            <td>medium</td>
+                            <td class="text-slate-400">AI Capex扩张周期、数据缺口多</td>
+                        </tr>
+                        <tr>
+                            <td class="font-medium">行业分析师</td>
+                            <td><span class="badge badge-yellow">持有观望</span></td>
+                            <td>high</td>
+                            <td class="text-slate-400">特斯拉真实、AI叙事被夸大/证伪</td>
+                        </tr>
+                        <tr>
+                            <td class="font-medium">财务分析师</td>
+                            <td><span class="badge badge-red">观望等待回调</span></td>
+                            <td>high</td>
+                            <td class="text-slate-400">Price-in已严重透支、估值历史高位</td>
+                        </tr>
+                        <tr>
+                            <td class="font-medium">交易员</td>
+                            <td><span class="badge badge-red">清仓回避</span></td>
+                            <td>high</td>
+                            <td class="text-slate-400">6个明确出货信号、筹码恶化</td>
+                        </tr>
+                        <tr>
+                            <td class="font-medium">风控官</td>
+                            <td><span class="badge badge-red">R4高风险 / ≤10%</span></td>
+                            <td>high</td>
+                            <td class="text-slate-400">估值透支+资金出逃+叙事泡沫</td>
+                        </tr>
+                        <tr class="bg-blue-500/10">
+                            <td class="font-bold text-blue-400">投资决策</td>
+                            <td><span class="badge badge-red">观望/减仓回避 / 0-10%</span></td>
+                            <td>medium</td>
+                            <td class="text-slate-400">微观风险压倒宏观利好</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- Key Facts / Myth Busting -->
+        <section class="card rounded-2xl p-6">
+            <h2 class="text-xl font-bold mb-4 flex items-center gap-2">
+                <span class="w-8 h-8 rounded-lg bg-red-500/20 flex items-center justify-center text-red-400">🔍</span>
+                关键事实核查
+            </h2>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div class="myth-busted rounded-lg p-4">
+                    <div class="flex items-start gap-3">
+                        <span class="text-2xl">❌</span>
+                        <div>
+                            <h4 class="font-bold text-red-300">"Google 26+26层UBB供应商"</h4>
+                            <p class="text-sm text-slate-300 mt-1">公司官方明确：通过<strong>OEM方式</strong>进入Google供应链，供应的是<strong>高速连接器用PCB</strong>，而非UBB主板。UBB（GPU母板）目前由沪电股份、深南电路等直接供应。</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="myth-busted rounded-lg p-4">
+                    <div class="flex items-start gap-3">
+                        <span class="text-2xl">❌</span>
+                        <div>
+                            <h4 class="font-bold text-red-300">"Nvidia LPU核心/独家供应商"</h4>
+                            <p class="text-sm text-slate-300 mt-1">公司从未提及"LPU"。官方明确表示通过OEM方式为Nvidia供应<strong>高速连接器PCB及28层AI服务器板</strong>。"独家"说法毫无依据。</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="myth-busted rounded-lg p-4">
+                    <div class="flex items-start gap-3">
+                        <span class="text-2xl">❌</span>
+                        <div>
+                            <h4 class="font-bold text-red-300">"SpaceX/xAI最受益标的"</h4>
+                            <p class="text-sm text-slate-300 mt-1">公司未披露任何与SpaceX的直接供应关系。该说法建立在"Starship送AI硬件上太空→需要PCB→世运受益"的极长逻辑链上，属于纯粹的题材炒作。</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="fact-check rounded-lg p-4">
+                    <div class="flex items-start gap-3">
+                        <span class="text-2xl">✅</span>
+                        <div>
+                            <h4 class="font-bold text-green-300">"特斯拉核心PCB供应商"</h4>
+                            <p class="text-sm text-slate-300 mt-1">经公司官方业绩说明会、投资者互动平台多次确认，且十余年合作历史背书。产品覆盖电动车三电、自动驾驶、储能、光伏、Dojo超算及人形机器人。</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Tabs for Agent Details -->
+        <section class="card rounded-2xl p-6">
+            <h2 class="text-xl font-bold mb-4">各Agent详细分析</h2>
+            
+            <!-- Tab Buttons -->
+            <div class="flex flex-wrap gap-2 mb-6 border-b border-slate-700 pb-2">
+                <button onclick="showTab('macro')" id="tab-macro" class="agent-tab active px-4 py-2 rounded-lg text-sm font-medium transition-all border border-transparent">宏观分析师</button>
+                <button onclick="showTab('industry')" id="tab-industry" class="agent-tab px-4 py-2 rounded-lg text-sm font-medium transition-all border border-transparent text-slate-400 hover:text-slate-200">行业分析师</button>
+                <button onclick="showTab('financial')" id="tab-financial" class="agent-tab px-4 py-2 rounded-lg text-sm font-medium transition-all border border-transparent text-slate-400 hover:text-slate-200">财务分析师</button>
+                <button onclick="showTab('trader')" id="tab-trader" class="agent-tab px-4 py-2 rounded-lg text-sm font-medium transition-all border border-transparent text-slate-400 hover:text-slate-200">交易员</button>
+                <button onclick="showTab('risk')" id="tab-risk" class="agent-tab px-4 py-2 rounded-lg text-sm font-medium transition-all border border-transparent text-slate-400 hover:text-slate-200">风控官</button>
+                <button onclick="showTab('final')" id="tab-final" class="agent-tab px-4 py-2 rounded-lg text-sm font-medium transition-all border border-transparent text-slate-400 hover:text-slate-200">最终决策</button>
+            </div>
+
+            <!-- Macro Analyst -->
+            <div id="content-macro" class="tab-content space-y-4">
+                <div class="flex items-center gap-3 mb-4">
+                    <span class="badge badge-green">综合评级 B</span>
+                    <span class="badge badge-green">投资建议：重仓 70-80%</span>
+                    <span class="text-slate-400 text-sm">信心：medium</span>
+                </div>
+                
+                <div class="bg-slate-800/30 rounded-lg p-4">
+                    <h4 class="font-bold text-blue-400 mb-2">执行摘要</h4>
+                    <table class="text-sm">
+                        <tr><th>维度</th><th>判断</th><th>评级</th><th>对目标公司影响</th></tr>
+                        <tr><td>经济周期</td><td>数据缺口</td><td class="rating-c">C</td><td>中性（待确认）</td></tr>
+                        <tr><td>货币政策</td><td>数据缺口</td><td class="rating-c">C</td><td>中性（待确认）</td></tr>
+                        <tr><td>系统性风险</td><td>中</td><td class="rating-b">B</td><td>-</td></tr>
+                        <tr><td>A股估值</td><td>数据缺口</td><td class="rating-c">C</td><td>-</td></tr>
+                        <tr><td>地缘政治</td><td>数据缺口</td><td class="rating-c">C</td><td>中性（待确认）</td></tr>
+                    </table>
+                </div>
+
+                <div class="space-y-3 text-slate-300">
+                    <p><strong class="text-slate-200">经济周期：</strong>由于缺乏制造业PMI、GDP增速、工业增加值等核心指标，无法对经济周期阶段做出确定性判断。但全球AI算力基建与特斯拉CAPEX大周期（2026年资本开支指引超200亿美元）驱动高阶PCB需求处于扩张期。</p>
+                    
+                    <p><strong class="text-slate-200">货币政策：</strong>公司资产负债率仅<strong>30.48%</strong>，流动比率<strong>2.51</strong>、速动比率<strong>2.28</strong>，财务杠杆极低。即使货币政策中性偏紧，对公司融资成本冲击有限。</p>
+                    
+                    <p><strong class="text-slate-200">国际宏观：</strong><span class="rating-d">汇率敏感度高</span>。海外收入占比预计较高，人民币贬值利好出口毛利率；2025Q4-2026Q1公司已提到受汇率波动影响利润端承压，且已通过两轮价格上调向下游传导。</p>
+                    
+                    <p><strong class="text-slate-200">系统性风险：</strong>债务风险<strong class="rating-b">低</strong>（资产负债率30.48%）；房地产风险<strong class="rating-b">低</strong>；地缘政治风险<strong class="rating-c">中</strong>（中美关系及台海局势是常态化风险）。</p>
+                    
+                    <p><strong class="text-slate-200">市场情绪：</strong>2026-04-14成交额约<strong>23.6亿元</strong>，换手率<strong>5.91%</strong>；4月8日股价涨停，主力资金净流入<strong>2.43亿元</strong>。但股东人数从2.25万户大幅增加至6.726万户，筹码集中度由"较集中"转为"非常分散"。</p>
+                </div>
+            </div>
+
+            <!-- Industry Analyst -->
+            <div id="content-industry" class="tab-content hidden space-y-4">
+                <div class="flex items-center gap-3 mb-4">
+                    <span class="badge badge-yellow">持有观望</span>
+                    <span class="badge badge-yellow">行业吸引力 B+</span>
+                    <span class="text-slate-400 text-sm">信心：high</span>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-4">
+                    <div class="bg-slate-800/50 rounded-lg p-4 text-center">
+                        <div class="text-slate-400 text-xs">TAM</div>
+                        <div class="text-xl font-bold">5,250亿元</div>
+                        <div class="text-xs text-slate-500">2024全球PCB市场</div>
+                    </div>
+                    <div class="bg-slate-800/50 rounded-lg p-4 text-center">
+                        <div class="text-slate-400 text-xs">SAM</div>
+                        <div class="text-xl font-bold">600-800亿元</div>
+                        <div class="text-xs text-slate-500">世运可服务市场</div>
+                    </div>
+                    <div class="bg-slate-800/50 rounded-lg p-4 text-center">
+                        <div class="text-slate-400 text-xs">SOM</div>
+                        <div class="text-xl font-bold">80-100亿元/年</div>
+                        <div class="text-xs text-slate-500">未来3-5年天花板</div>
+                    </div>
+                </div>
+
+                <div class="bg-slate-800/30 rounded-lg p-4">
+                    <h4 class="font-bold text-blue-400 mb-2">竞争地位</h4>
+                    <ul class="text-slate-300 space-y-1 text-sm">
+                        <li>• <strong>全球市场排名：</strong>第32位（Prismark 2023），市占率约0.95%</li>
+                        <li>• <strong>汽车PCB领域：</strong>一线供应商，特斯拉核心PCB供应商（真实且优质）</li>
+                        <li>• <strong>AI服务器领域：</strong>第二梯队追赶者，通过OEM方式切入，技术层级落后沪电/深南 <strong>1-2代</strong></li>
+                    </ul>
+                </div>
+
+                <div class="bg-slate-800/30 rounded-lg p-4">
+                    <h4 class="font-bold text-blue-400 mb-2">盈利能力对比</h4>
+                    <table class="text-sm">
+                        <tr><th>指标</th><th>世运电路</th><th>行业平均</th><th>沪电股份</th></tr>
+                        <tr><td>毛利率</td><td>23.09%</td><td>~20-22%</td><td>~35%+</td></tr>
+                        <tr><td>净利率</td><td>13.44%</td><td>~8-10%</td><td>~18-20%</td></tr>
+                        <tr><td>ROE</td><td>14.02%</td><td>~10%</td><td>~18-22%</td></tr>
+                        <tr><td>营收增速</td><td>11.13%</td><td>~5-8%</td><td>~25-35%</td></tr>
+                    </table>
+                </div>
+
+                <div class="space-y-3 text-slate-300">
+                    <p><strong class="text-slate-200">增长驱动力真伪验证：</strong></p>
+                    <ul class="list-disc list-inside space-y-1">
+                        <li><span class="text-green-400">✅ AI算力驱动真实可靠</span> — 但红利主要被沪电、深南、胜宏等龙头获取，非全行业普惠</li>
+                        <li><span class="text-green-400">✅ 特斯拉产业链驱动真实可靠</span> — 十余年核心客户，覆盖汽车+储能+Dojo+机器人</li>
+                        <li><span class="text-red-400">❌ 脑机接口/商业航天驱动证伪</span> — 公司官方明确表示脑机接口"处于前期发展阶段，预计对公司近期经营业绩不会造成重大影响"</li>
+                    </ul>
+                    
+                    <p><strong class="text-slate-200">与券商研报的差异：</strong>多家券商将世运定义为"LPU核心标的"、"AI服务器弹性最大标的"，给予40倍以上PE。我们的不同判断：</p>
+                    <ol class="list-decimal list-inside space-y-1 text-sm">
+                        <li>AI服务器业务被显著夸大。官方口径是OEM方式供应连接器PCB，且收入占比"仍较少"</li>
+                        <li>利润预测可能过于乐观。券商预测2026年净利润9-11亿元隐含50%+增速，需要特斯拉+Dojo+AI服务器同时超预期放量</li>
+                        <li>估值风险未被充分讨论。约49倍TTM PE在PCB制造业中属于较高估值</li>
+                    </ol>
+                </div>
+            </div>
+
+            <!-- Financial Analyst -->
+            <div id="content-financial" class="tab-content hidden space-y-4">
+                <div class="flex items-center gap-3 mb-4">
+                    <span class="badge badge-blue">财务健康度 B</span>
+                    <span class="badge badge-red">估值：合理偏高</span>
+                    <span class="badge badge-red">Price-in：已严重透支</span>
+                    <span class="text-slate-400 text-sm">信心：high</span>
+                </div>
+
+                <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-4">
+                    <div class="bg-slate-800/50 rounded-lg p-4 text-center">
+                        <div class="text-slate-400 text-xs">PE(TTM)</div>
+                        <div class="text-xl font-bold rating-c">~48.9x</div>
+                    </div>
+                    <div class="bg-slate-800/50 rounded-lg p-4 text-center">
+                        <div class="text-slate-400 text-xs">PB</div>
+                        <div class="text-xl font-bold rating-d">5.99x</div>
+                        <div class="text-xs text-slate-500">3年分位96.5%</div>
+                    </div>
+                    <div class="bg-slate-800/50 rounded-lg p-4 text-center">
+                        <div class="text-slate-400 text-xs">2024净利润</div>
+                        <div class="text-xl font-bold rating-b">+36.17%</div>
+                    </div>
+                    <div class="bg-slate-800/50 rounded-lg p-4 text-center">
+                        <div class="text-slate-400 text-xs">资产负债率</div>
+                        <div class="text-xl font-bold rating-b">30.48%</div>
+                    </div>
+                </div>
+
+                <div class="bg-slate-800/30 rounded-lg p-4">
+                    <h4 class="font-bold text-blue-400 mb-2">关键财务数据</h4>
+                    <table class="text-sm">
+                        <tr><th>指标</th><th>最新期(2025Q3)</th><th>同比</th><th>历史趋势</th></tr>
+                        <tr><td>营业收入</td><td>40.78亿</td><td>+29.46%</td><td>上升</td></tr>
+                        <tr><td>归母净利润</td><td>6.25亿</td><td>+29.46%</td><td>上升</td></tr>
+                        <tr><td>总资产</td><td>98.79亿</td><td>+9.9%</td><td>上升</td></tr>
+                        <tr><td>净资产</td><td>66.76亿</td><td>+3.2%</td><td>上升</td></tr>
+                    </table>
+                </div>
+
+                <div class="space-y-3 text-slate-300">
+                    <p><strong class="text-slate-200">杜邦分析（2024全年）：</strong>ROE = 14.02% = 净利率13.44% × 总资产周转率0.56次 × 权益乘数1.39。2024年ROE同比改善主要来源：<strong>净利率提升</strong>（从2023年约11.3%提升至13.44%），驱动净利润增速（+36%）大幅跑赢营收增速（+11%）。</p>
+                    
+                    <p><strong class="text-slate-200">运营效率：</strong>应收账款周转天数125.4天（行业正常偏高，Tesla/Google账期较长）；存货周转天数68.9天（控制良好）；总资产周转率从2024年0.56降至2025Q3的0.43（股权融资后资产规模扩大，收入尚未完全释放）。</p>
+                    
+                    <p><strong class="text-slate-200">债务结构深度分析：</strong>2024年末至2025Q3，公司总负债从23.06亿元增至30.11亿元（<span class="rating-d font-bold">+30.6%</span>），增速明显快于总资产增速（+9.9%）。流动负债从21.57亿增至28.53亿，短期债务压力有所上升。货币资金从19.32亿降至17.78亿。当前流动比率2.51、速动比率2.28，短期偿债能力仍处安全区间，但需关注负债快速增加的资金用途。</p>
+
+                    <div class="bg-red-500/10 rounded-lg p-4 border border-red-500/20">
+                        <h4 class="font-bold text-red-400 mb-2">⚠️ Price-in 分析：已严重透支</h4>
+                        <ul class="text-sm space-y-1">
+                            <li>• 股价从2025年中约18元涨至55.48元，涨幅超<strong>200%</strong>，但同期净利润增速仅约<strong>30%</strong></li>
+                            <li>• 当前市值按可比公司2025E平均PE 39.45x反推，隐含2025年净利润需达<strong>10.13亿元</strong>，较券商一致预期（8.6-8.7亿）高出约<strong>17%</strong></li>
+                            <li>• 按可比公司2026E平均PE 29.05x反推，隐含2026年净利润需达<strong>13.76亿元</strong>，较乐观预期（12.99亿）仍高出<strong>6%</strong></li>
+                            <li>• DCF简化测算：基准情景估值约320-360亿元（对应股价44-50元），当前市值399.8亿元已处于基准情景上沿至乐观情景下沿之间</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Trader -->
+            <div id="content-trader" class="tab-content hidden space-y-4">
+                <div class="flex items-center gap-3 mb-4">
+                    <span class="badge badge-red">清仓回避</span>
+                    <span class="badge badge-red">出货信号：6个</span>
+                    <span class="text-slate-400 text-sm">信心：high</span>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
+                    <div class="bg-red-500/10 rounded-lg p-4 border border-red-500/20">
+                        <h4 class="font-bold text-red-400 mb-2">📉 筹码结构恶化（教科书级别）</h4>
+                        <ul class="text-sm space-y-1 text-slate-300">
+                            <li>• 股东人数：<strong>2.252万</strong> → <strong>6.726万</strong>（增幅近 <span class="text-red-400 font-bold">200%</span>）</li>
+                            <li>• 人均流通股：<strong>2.4万股</strong> → <strong>1.071万股</strong>（腰斩）</li>
+                            <li>• 低位筹码：<span class="text-red-400">快速消失</span></li>
+                            <li>• 筹码集中度：由"较集中"转为"<span class="text-red-400 font-bold">非常分散</span>"</li>
+                        </ul>
+                    </div>
+                    <div class="bg-red-500/10 rounded-lg p-4 border border-red-500/20">
+                        <h4 class="font-bold text-red-400 mb-2">💰 资金流向（拉高出货剧本）</h4>
+                        <ul class="text-sm space-y-1 text-slate-300">
+                            <li>• 4月8日涨停：主力净流入 <span class="text-green-400">+2.43亿</span></li>
+                            <li>• 4月9日续涨：主力净流入 <span class="text-green-400">+2.38亿</span></li>
+                            <li>• 4月10日：主力净流出 <span class="text-red-400 font-bold">-3.12亿</span></li>
+                            <li>• 4月13日：主力净流出 <span class="text-red-400 font-bold">-2.57亿</span></li>
+                            <li>• 两日合计净流入近5亿 → 两日合计净流出5.69亿</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <div class="bg-slate-800/30 rounded-lg p-4">
+                    <h4 class="font-bold text-blue-400 mb-2">多维度评分（-5到+5）</h4>
+                    <table class="text-sm">
+                        <tr><th>维度</th><th>权重</th><th>评分</th><th>说明</th></tr>
+                        <tr><td>趋势结构</td><td>20%</td><td>+2</td><td>周线/月线仍处上升趋势，但处于高位尾声</td></tr>
+                        <tr><td>量价关系</td><td>25%</td><td class="rating-d">-3</td><td>涨停后迅速放量下跌，主力拉高出货迹象明显</td></tr>
+                        <tr><td>筹码结构</td><td>20%</td><td class="rating-d">-5</td><td>股东人数暴增近3倍，低位筹码快速消失</td></tr>
+                        <tr><td>资金流向</td><td>15%</td><td class="rating-d">-3</td><td>近10日主力净流出约3.6亿</td></tr>
+                        <tr><td>技术指标</td><td>10%</td><td class="rating-d">-2</td><td>日线MACD/RSI顶背离，高位超买后回落</td></tr>
+                        <tr><td>宏观/行业共振</td><td>10%</td><td>+2</td><td>AI算力+特斯拉产业链景气上升</td></tr>
+                        <tr class="bg-slate-700/50"><td><strong>加权总分</strong></td><td>100%</td><td class="rating-d font-bold" colspan="2">-1.85</td></tr>
+                    </table>
+                </div>
+
+                <div class="space-y-3 text-slate-300">
+                    <p><strong class="text-slate-200">赔率评估：</strong>向上空间约10-15%（挑战60-65元前高），向下空间约20-30%（回调至40-45元筹码真空区），赔率约 <span class="rating-d font-bold">0.5:1</span>，极为不利。</p>
+                    
+                    <p><strong class="text-slate-200">技术指标：</strong>日线MACD/RSI出现顶背离；股价与250日均线偏离度约+180%，严重超买；4月8日涨停突破51元平台但随后迅速回落，<strong>假突破嫌疑高</strong>。</p>
+                    
+                    <p><strong class="text-slate-200">胜率与赔率：</strong>胜率估算35%，赔率0.5:1，<span class="rating-d font-bold">期望收益为负</span>。胜率不足40%且赔率远低于1:1，不具备正期望。</p>
+                </div>
+            </div>
+
+            <!-- Risk Controller -->
+            <div id="content-risk" class="tab-content hidden space-y-4">
+                <div class="flex items-center gap-3 mb-4">
+                    <span class="badge badge-red">R4 高风险</span>
+                    <span class="badge badge-yellow">一票否决：否</span>
+                    <span class="badge badge-red">仓位上限 ≤10%</span>
+                    <span class="text-slate-400 text-sm">信心：high</span>
+                </div>
+
+                <div class="bg-slate-800/30 rounded-lg p-4">
+                    <h4 class="font-bold text-blue-400 mb-2">各维度风险评级</h4>
+                    <table class="text-sm">
+                        <tr><th>维度</th><th>评级</th><th>核心风险点</th></tr>
+                        <tr><td>宏观与市场风险</td><td class="rating-c">R3</td><td>地缘政治风险上升，海外收入占比超80%</td></tr>
+                        <tr><td>行业风险</td><td class="rating-c">R3</td><td>竞争加剧风险高，沪电/深南/胜宏大举扩产AI服务器</td></tr>
+                        <tr><td>公司层面风险</td><td class="rating-c">R3</td><td>客户集中度高，2024年实控人变更为顺德国资</td></tr>
+                        <tr><td>交易与流动性风险</td><td class="rating-d">R4</td><td>出货信号明显，主力资金高位派发，近期涨幅>200%</td></tr>
+                        <tr><td>估值与Price-in风险</td><td class="rating-d">R4</td><td>PE约48.9x、PB 5.99x处历史较高水平，已严重透支</td></tr>
+                        <tr><td>信息源与认知风险</td><td class="rating-d">R4</td><td>核心假设依赖ZSXQ夸大信息，市场存在严重认知偏误</td></tr>
+                    </table>
+                </div>
+
+                <div class="bg-red-500/10 rounded-lg p-4 border border-red-500/20">
+                    <h4 class="font-bold text-red-400 mb-2">尾部风险与最坏情景</h4>
+                    <div class="space-y-3 text-sm text-slate-300">
+                        <div>
+                            <strong class="text-slate-200">核心假设落空情景：</strong>若Tesla CAPEX实际落地不及预期，或世运被二供分流，当前约49x TTM PE将面临剧烈压缩。参考可比公司2025E平均PE 39.45x，股价可能向<strong>40元以下</strong>回归，跌幅约 <strong>-28%</strong>。
+                        </div>
+                        <div>
+                            <strong class="text-slate-200">黑天鹅情景：</strong>若中美关税/制裁升级导致核心客户订单中断，叠加高估值戴维斯双杀，股价可能向<strong>25-30元</strong>区间回归，跌幅约 <strong>-50%</strong>。
+                        </div>
+                    </div>
+                </div>
+
+                <div class="space-y-3 text-slate-300">
+                    <p><strong class="text-slate-200">对其他Agent的审查：</strong></p>
+                    <ul class="list-disc list-inside space-y-1 text-sm">
+                        <li><strong>宏观分析师：</strong>在PMI、GDP、M2、美联储政策等核心指标<strong>全部缺失</strong>的情况下，基于"产业周期向上"就给出<strong>重仓70-80%</strong>的建议，存在用产业乐观情绪替代宏观判断的问题。</li>
+                        <li><strong>行业分析师：</strong>表现出色，成功运用三角验证法证伪了"Google UBB供应商""Nvidia LPU独家""SpaceX直接供应"等市场炒作叙事。</li>
+                        <li><strong>财务分析师：</strong>给出了本次分析中最关键的结论——<strong>Price-in已严重透支</strong>。通过DCF锚定、隐含利润反推等多维度验证，建议"观望/等待回调"与风控官立场高度一致。</li>
+                    </ul>
+                    
+                    <div class="bg-yellow-500/10 rounded-lg p-4 border border-yellow-500/20">
+                        <h4 class="font-bold text-yellow-400 mb-2">⚠️ 有条件放行要求</h4>
+                        <ol class="list-decimal list-inside space-y-1 text-sm">
+                            <li>仓位严格限制在 <strong>≤ 10%</strong>，严禁加仓</li>
+                            <li>强制止损位必须设置在 <strong>48.00 元以下</strong>，触发后无条件执行</li>
+                            <li>必须持续跟踪主力资金流向、股东人数变化、Tesla CAPEX实际执行情况</li>
+                            <li>若2025年报披露后财务健康度从B下调至C，仓位必须降至 <strong>5%以下</strong></li>
+                        </ol>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Final Decision -->
+            <div id="content-final" class="tab-content hidden space-y-4">
+                <div class="flex items-center gap-3 mb-4">
+                    <span class="badge badge-red">观望 / 减仓回避</span>
+                    <span class="badge badge-red">仓位 0%–10%</span>
+                    <span class="text-slate-400 text-sm">信心：medium</span>
+                </div>
+
+                <div class="bg-slate-800/30 rounded-lg p-4">
+                    <h4 class="font-bold text-blue-400 mb-2">Agent 分歧与冲突处理</h4>
+                    <table class="text-sm">
+                        <tr><th>分歧方A</th><th>分歧方B</th><th>最终采纳</th></tr>
+                        <tr>
+                            <td>宏观分析师<br><span class="text-xs text-slate-500">重仓 70-80%</span></td>
+                            <td>行业/财务/交易员<br><span class="text-xs text-slate-500">观望/卖出</span></td>
+                            <td class="text-green-400">采纳微观三Agent</td>
+                        </tr>
+                        <tr>
+                            <td>交易员<br><span class="text-xs text-slate-500">看空中短期技术面</span></td>
+                            <td>宏观分析师<br><span class="text-xs text-slate-500">看中长期产业周期</span></td>
+                            <td class="text-green-400">采纳交易员中短期判断</td>
+                        </tr>
+                        <tr>
+                            <td>风控官<br><span class="text-xs text-slate-500">限制 ≤10%</span></td>
+                            <td>宏观分析师<br><span class="text-xs text-slate-500">建议重仓</span></td>
+                            <td class="text-green-400">必须服从风控官</td>
+                        </tr>
+                    </table>
+                </div>
+
+                <div class="space-y-3 text-slate-300">
+                    <p><strong class="text-slate-200">决策逻辑：</strong></p>
+                    <p>世运电路是一家基本面扎实、产业卡位良好的PCB企业，但<strong class="text-slate-100">"好公司"不等于"好股票"</strong>。当前55.48元的价格已经充分甚至过度定价了2026–2027年的乐观增长预期，且市场核心炒作叙事（Google UBB、Nvidia LPU）已被证伪。更重要的是，技术面出现了教科书级别的高位派发信号：主力借涨停诱多后反手出货，筹码从机构快速流向散户。</p>
+                    
+                    <p>宏观分析师的"重仓"建议在缺乏PMI、GDP、M2、美联储政策等核心数据支撑的情况下，过度依赖产业周期情绪，忽视了个股层面的估值泡沫与资金博弈风险。Orchestrator作为最终决策人，在权衡5个Agent的结论后，认为<strong class="text-slate-100">微观层面的估值、筹码和叙事证伪风险已经压倒宏观产业周期的利好</strong>，因此果断override宏观分析师的仓位建议，采纳风控官≤10%的上限，并进一步将操作定为"观望 / 减仓回避"。</p>
+                </div>
+
+                <div class="bg-slate-800/30 rounded-lg p-4">
+                    <h4 class="font-bold text-blue-400 mb-2">可操作的交易方案</h4>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm text-slate-300">
+                        <div>
+                            <strong class="text-slate-200">建仓方案</strong>
+                            <ul class="list-disc list-inside space-y-1 mt-1">
+                                <li>首次建仓比例：<strong>0%</strong>（当前不建议建仓）</li>
+                                <li>加仓条件：股价回调至40-45元 + 筹码重新集中 + 主力连续净流入超1亿元</li>
+                                <li>若条件满足，可酌情加仓至5%–10%</li>
+                            </ul>
+                        </div>
+                        <div>
+                            <strong class="text-slate-200">止损与风控纪律</strong>
+                            <ul class="list-disc list-inside space-y-1 mt-1">
+                                <li>硬止损位：<strong>48.00元（-13.5%）</strong></li>
+                                <li>若股价跌破50.00元，提前减仓50%</li>
+                                <li>若出现重大利空（业绩miss、大客户订单流失、地缘政治恶化），立即止损</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="bg-slate-800/30 rounded-lg p-4">
+                    <h4 class="font-bold text-blue-400 mb-2">关键监控指标</h4>
+                    <ol class="list-decimal list-inside space-y-1 text-sm text-slate-300">
+                        <li><strong>主力资金流向</strong>：每日跟踪 — 若连续3日净流出且累计超2亿元，持仓者减仓50%</li>
+                        <li><strong>股东人数/筹码集中度</strong>：每周跟踪 — 若股东人数继续大幅增加（>8万户），视为出货信号延续</li>
+                        <li><strong>Tesla季度CAPEX及PCB供应链动态</strong>：每季跟踪 — 若Tesla下调CAPEX指引或官宣导入二供，立即评估清仓</li>
+                        <li><strong>公司季度营收增速</strong>：每季跟踪 — 若连续两个季度营收增速低于10%，高增长叙事面临证伪</li>
+                        <li><strong>覆铜板价格及公司毛利率</strong>：每月跟踪 — 若CCL涨价无法顺利传导且毛利率连续下滑，减仓</li>
+                    </ol>
+                </div>
+            </div>
+        </section>
+
+        <!-- Footer -->
+        <footer class="text-center text-slate-500 text-sm py-8 border-t border-slate-800">
+            <p>本报告由 AI 多 Agent 投资分析系统生成，仅供研究参考，不构成任何投资建议。</p>
+            <p class="mt-1">股票市场存在不可预测的风险，投资者应根据自身风险承受能力谨慎决策，独立判断。</p>
+        </footer>
+    </main>
+
+    <script>
+        function showTab(tabName) {
+            // Hide all tab contents
+            document.querySelectorAll('.tab-content').forEach(el => {
+                el.classList.add('hidden');
+            });
+            // Show selected tab content
+            document.getElementById('content-' + tabName).classList.remove('hidden');
+            
+            // Update tab buttons
+            document.querySelectorAll('.agent-tab').forEach(btn => {
+                btn.classList.remove('active');
+                btn.classList.add('text-slate-400');
+            });
+            document.getElementById('tab-' + tabName).classList.add('active');
+            document.getElementById('tab-' + tabName).classList.remove('text-slate-400');
+        }
+    </script>
+</body>
+</html>

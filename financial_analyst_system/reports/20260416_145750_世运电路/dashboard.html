@@ -1,0 +1,706 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta http-equiv="refresh" content="10">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>金融分析师多Agent系统 - 世运电路投资分析报告</title>
+    <style>
+        :root {
+            --primary: #1a73e8;
+            --secondary: #34a853;
+            --warning: #fbbc04;
+            --danger: #ea4335;
+            --info: #4285f4;
+            --bg: #f8f9fa;
+            --card: #ffffff;
+            --text: #202124;
+            --text-secondary: #5f6368;
+            --border: #dadce0;
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            line-height: 1.6;
+        }
+        .header {
+            background: linear-gradient(135deg, var(--primary) 0%, #0d47a1 100%);
+            color: white;
+            padding: 30px 20px;
+            text-align: center;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        .header h1 { font-size: 2.2rem; margin-bottom: 8px; font-weight: 600; }
+        .header .subtitle { font-size: 1.1rem; opacity: 0.9; }
+        .header .meta { margin-top: 15px; font-size: 0.85rem; opacity: 0.8; }
+        .container { max-width: 1400px; margin: 0 auto; padding: 25px 20px; }
+        .progress-bar {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+        .step {
+            flex: 1;
+            min-width: 140px;
+            text-align: center;
+            padding: 12px 8px;
+            border-radius: 8px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+        .step.done { background: #e8f5e9; color: #2e7d32; border: 2px solid #34a853; }
+        .step.running { background: #e3f2fd; color: #1565c0; border: 2px solid #1a73e8; animation: pulse 2s infinite; }
+        .step.pending { background: #f5f5f5; color: #757575; border: 2px solid #e0e0e0; }
+        @keyframes pulse { 0% { opacity: 1; box-shadow: 0 0 0 0 rgba(26,115,232,0.4); } 50% { opacity: 0.85; box-shadow: 0 0 0 8px rgba(26,115,232,0); } 100% { opacity: 1; box-shadow: 0 0 0 0 rgba(26,115,232,0); } }
+        .summary-cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+        .summary-card {
+            background: var(--card);
+            border-radius: 12px;
+            padding: 20px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+            text-align: center;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+        .summary-card:hover { transform: translateY(-3px); box-shadow: 0 6px 18px rgba(0,0,0,0.1); }
+        .summary-card .icon { font-size: 1.8rem; margin-bottom: 8px; }
+        .summary-card .label { font-size: 0.8rem; color: var(--text-secondary); margin-bottom: 4px; }
+        .summary-card .value { font-size: 1.3rem; font-weight: 700; }
+        .section-title {
+            font-size: 1.3rem;
+            font-weight: 600;
+            margin: 25px 0 18px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid var(--border);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .topics-section {
+            background: var(--card);
+            border-radius: 12px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+            padding: 22px;
+            margin-bottom: 20px;
+        }
+        .topic-item {
+            padding: 15px;
+            border-left: 4px solid var(--primary);
+            background: var(--bg);
+            margin-bottom: 10px;
+            border-radius: 0 8px 8px 0;
+            max-height: 320px;
+            overflow-y: auto;
+        }
+        .topic-item h4 { color: var(--text); margin-bottom: 5px; font-size: 0.95rem; }
+        .topic-meta { font-size: 0.8rem; color: var(--text-secondary); margin-bottom: 6px; }
+        .topic-content { color: var(--text); line-height: 1.6; font-size: 0.9rem; max-height: 300px; overflow-y: auto; }
+        .report-body { white-space: pre-wrap; word-wrap: break-word; font-family: inherit; font-size: 0.85rem; line-height: 1.6; color: var(--text-secondary); margin: 0; }
+        .badge { display: inline-block; padding: 2px 8px; border-radius: 20px; font-size: 0.7rem; font-weight: 600; margin-right: 5px; }
+        .badge-date { background: #e3f2fd; color: var(--primary); }
+        .badge-group { background: #e8f5e9; color: var(--secondary); }
+        .badge-score { background: #fff3e0; color: #f57c00; }
+        .badge-keyword { background: #f3e5f5; color: #7b1fa2; }
+        .complaints-banner { background: linear-gradient(135deg, #ea4335 0%, #b71c1c 100%); color: white; border-radius: 12px; padding: 20px 22px; margin-bottom: 25px; box-shadow: 0 4px 12px rgba(234,67,53,0.3); }
+        .complaints-banner ul { margin: 0; padding-left: 18px; font-size: 0.95rem; line-height: 1.7; }
+        .complaints-banner li { margin-bottom: 6px; }
+        .agents-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 18px;
+            margin-bottom: 25px;
+        }
+        .agent-card {
+            background: var(--card);
+            border-radius: 12px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+            overflow: hidden;
+        }
+        .agent-header {
+            padding: 14px 18px;
+            color: white;
+            font-weight: 600;
+            font-size: 0.95rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+        }
+        .agent-header.company { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); }
+        .agent-header.macro { background: linear-gradient(135deg, #fa709a 0%, #fee140 100%); }
+        .agent-header.industry { background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%); }
+        .agent-header.financial { background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%); }
+        .agent-header.trader { background: linear-gradient(135deg, #30cfd0 0%, #330867 100%); }
+        .agent-header.risk { background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%); }
+        .agent-content { padding: 18px; max-height: 380px; overflow-y: auto; }
+        .agent-content h4 { color: var(--primary); margin-bottom: 6px; font-size: 0.9rem; }
+        .agent-content p { color: var(--text-secondary); line-height: 1.7; font-size: 0.95rem; }
+        .agent-content ul { list-style: none; padding-left: 0; }
+        .agent-content li { padding: 5px 0; padding-left: 20px; position: relative; color: var(--text); font-size: 0.9rem; }
+        .agent-content li::before { content: "✓"; position: absolute; left: 0; color: var(--secondary); font-weight: bold; }
+        .agent-badge {
+            font-size: 0.7rem;
+            padding: 2px 8px;
+            border-radius: 12px;
+            background: rgba(255,255,255,0.25);
+            font-weight: 600;
+        }
+        .agent-badge.done { background: rgba(255,255,255,0.35); }
+        .agent-badge.running { background: rgba(255,255,255,0.45); animation: blink 1.5s infinite; }
+        @keyframes blink { 0%,100%{opacity:1} 50%{opacity:0.5} }
+        .reliability-ring {
+            width: 80px; height: 80px; border-radius: 50%;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 1.2rem; font-weight: 700; color: #fff;
+            margin: 0 auto 12px;
+            background: conic-gradient(#1a73e8 288.0deg, #e0e0e0 0deg);
+            position: relative;
+        }
+        .reliability-ring::before {
+            content: "80"; position: absolute;
+            width: 66px; height: 66px; border-radius: 50%; background: #fff;
+            display: flex; align-items: center; justify-content: center;
+            color: #1a73e8;
+        }
+        .intro-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+        .footer {
+            text-align: center; padding: 25px; color: var(--text-secondary); font-size: 0.85rem;
+            border-top: 1px solid var(--border); margin-top: 30px;
+        }
+        @media (max-width: 768px) {
+            .header h1 { font-size: 1.6rem; }
+            .agents-grid { grid-template-columns: 1fr; }
+            .summary-cards { grid-template-columns: repeat(2, 1fr); }
+            .intro-grid { grid-template-columns: 1fr; }
+            .step { min-width: 100px; font-size: 0.75rem; }
+        }
+
+        /* 新增样式：展开/收起功能 */
+        .content-wrapper {
+            position: relative;
+        }
+        .expandable-content {
+            transition: max-height 0.3s ease-in-out;
+            position: relative;
+            background: #fafafa;
+            border-radius: 6px;
+            padding: 12px;
+            border: 1px solid #e0e0e0;
+        }
+        .expandable-content::-webkit-scrollbar {
+            width: 6px;
+        }
+        .expandable-content::-webkit-scrollbar-track {
+            background: #f1f1f1;
+            border-radius: 3px;
+        }
+        .expandable-content::-webkit-scrollbar-thumb {
+            background: #c1c1c1;
+            border-radius: 3px;
+        }
+        .expandable-content::-webkit-scrollbar-thumb:hover {
+            background: #a8a8a8;
+        }
+        .toggle-btn {
+            display: block;
+            width: 100%;
+            margin-top: 8px;
+            padding: 8px 16px;
+            background: #e3f2fd;
+            color: var(--primary);
+            border: none;
+            border-radius: 6px;
+            font-size: 0.85rem;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-weight: 500;
+        }
+        .toggle-btn:hover {
+            background: #bbdefb;
+        }
+        .toggle-btn.expanded {
+            background: #fff3e0;
+            color: #f57c00;
+        }
+        .toggle-btn.expanded:hover {
+            background: #ffe0b2;
+        }
+    </style>
+    <script>
+        function toggleContent(contentId, btn) {
+            const content = document.getElementById(contentId);
+            const isExpanded = btn.classList.contains('expanded');
+
+            if (isExpanded) {
+                content.style.maxHeight = content.dataset.originalHeight || '350px';
+                btn.classList.remove('expanded');
+                btn.innerHTML = '📖 展开全文';
+            } else {
+                // 保存原始高度
+                if (!content.dataset.originalHeight) {
+                    content.dataset.originalHeight = content.style.maxHeight;
+                }
+                content.style.maxHeight = 'none';
+                btn.classList.add('expanded');
+                btn.innerHTML = '📕 收起内容';
+            }
+        }
+
+        // 自动滚动到当前运行中的阶段
+        document.addEventListener('DOMContentLoaded', function() {
+            const runningStep = document.querySelector('.step.running');
+            if (runningStep) {
+                runningStep.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            }
+        });
+    </script>
+</head>
+<body>
+    <div class="header">
+        <h1>🏦 金融分析师多Agent系统</h1>
+        <div class="subtitle">世运电路 (603920) 投资分析报告</div>
+        <div class="meta">生成时间: 2026年04月16日 15:48 | 会话ID: 20260416_145750 | 实时监控中（每10秒刷新）</div>
+    </div>
+
+    <div class="container">
+        
+
+        <!-- Progress Bar -->
+        <div class="progress-bar">
+            <div class="step done">✅ 1. 信息搜集</div><div class="step pending">⏳ 2. 并行分析</div><div class="step pending">⏳ 3. 交易风控</div><div class="step pending">⏳ 4. 最终决策</div><div class="step pending">⏳ 5. 系统评测</div><div class="step done">✅ 6. 生成报告</div>
+        </div>
+
+        <!-- Summary Cards -->
+        <div class="summary-cards">
+            <div class="summary-card" style="border-top: 4px solid #fbbc04;">
+                <div class="icon">🎯</div>
+                <div class="label">最终建议</div>
+                <div class="value" style="color:#fbbc04;">观望</div>
+            </div>
+            <div class="summary-card" style="border-top: 4px solid var(--info);">
+                <div class="icon">📊</div>
+                <div class="label">信心等级</div>
+                <div class="value">中等</div>
+            </div>
+            <div class="summary-card" style="border-top: 4px solid var(--danger);">
+                <div class="icon">⚠️</div>
+                <div class="label">风险等级</div>
+                <div class="value">中等</div>
+            </div>
+            <div class="summary-card" style="border-top: 4px solid var(--secondary);">
+                <div class="icon">💰</div>
+                <div class="label">建议仓位</div>
+                <div class="value">不超过10%</div>
+            </div>
+            <div class="summary-card" style="border-top: 4px solid #9c27b0;">
+                <div class="icon">🚪</div>
+                <div class="label">入场区间</div>
+                <div class="value">待定</div>
+            </div>
+            <div class="summary-card" style="border-top: 4px solid #ff9800;">
+                <div class="icon">🎯</div>
+                <div class="label">目标价位</div>
+                <div class="value">待定</div>
+            </div>
+            <div class="summary-card" style="border-top: 4px solid #607d8b;">
+                <div class="icon">🛑</div>
+                <div class="label">止损价位</div>
+                <div class="value">待定</div>
+            </div>
+        </div>
+
+        <!-- Company Intro -->
+        <div class="section-title">🏢 公司介绍 & 靠谱度评估</div>
+        <div class="intro-grid">
+            <div class="agent-card">
+                <div class="agent-header company">🏢 公司是做什么的</div>
+                <div class="agent-content">
+                    <h4>主营业务</h4>
+                    <p>主要从事电子元器件及相关产品的研发、生产与销售。</p>
+                    <h4>基本信息</h4>
+                    <ul>
+                        <li>公司全称: 广东世运电路科技股份有限公司</li>
+                        <li>所属行业: 计算机、通信和其他电子设备制造业</li>
+                        <li>所属市场: 上交所</li>
+                        <li>上市日期: 2017-04-26</li>
+                        <li>法人代表: 林育成</li>
+                        <li>注册资金: 72059.2317</li>
+                    </ul>
+                </div>
+            </div>
+            <div class="agent-card">
+                <div class="agent-header company">🛡️ 靠谱度评估</div>
+                <div class="agent-content" style="text-align:center;">
+                    <div class="reliability-ring"></div>
+                    <div style="font-size:1.1rem;font-weight:700;color:#1a73e8;margin-bottom:8px;">较高靠谱度</div>
+                    <h4 style="text-align:left;">评估依据</h4>
+                    <ul style="text-align:left;">
+                        <li>上市9年，具备一定经营积累</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- Agent Analysis Grid -->
+        <div class="section-title">🤖 多Agent分析结论</div>
+        <div class="agents-grid">
+            
+            <div class="agent-card">
+                <div class="agent-header macro">🌍 宏观分析师 <span class="agent-badge pending">待开始</span></div>
+                <div class="agent-content">
+                    <p>⏳ 等待分析...</p>
+                </div>
+            </div>
+            
+            <div class="agent-card">
+                <div class="agent-header industry">🏭 行业分析师 <span class="agent-badge pending">待开始</span></div>
+                <div class="agent-content">
+                    <p>⏳ 等待分析...</p>
+                </div>
+            </div>
+            
+            <div class="agent-card">
+                <div class="agent-header financial">💹 财务分析师 <span class="agent-badge pending">待开始</span></div>
+                <div class="agent-content">
+                    <p>⏳ 等待分析...</p>
+                </div>
+            </div>
+            
+            <div class="agent-card">
+                <div class="agent-header trader">📈 交易员 <span class="agent-badge pending">待开始</span></div>
+                <div class="agent-content">
+                    <p>⏳ 等待分析...</p>
+                </div>
+            </div>
+            
+            <div class="agent-card">
+                <div class="agent-header risk">🛡️ 风控官 <span class="agent-badge pending">待开始</span></div>
+                <div class="agent-content">
+                    <p>⏳ 等待分析...</p>
+                </div>
+            </div>
+        </div>
+
+        
+
+        
+        <div class="topics-section">
+            <div class="section-title">📰 公开市场最新资讯 (10 条) - 智能筛选</div>
+            <div style="background:#e3f2fd; padding:12px; border-radius:8px; margin-bottom:15px; border-left:4px solid var(--primary);">
+                <strong>🔍 智能筛选说明：</strong>
+                <ul style="margin:8px 0 0 20px; font-size:0.85rem; color:var(--text-secondary);">
+                    <li><strong>关键词提取</strong>：根据公司业务自动提取23个相关关键词（公司、业务、行业、客户等）</li>
+                    <li><strong>相关性评分</strong>：基于关键词匹配计算新闻相关性（0-50分）</li>
+                    <li><strong>时间评分</strong>：根据新闻新鲜度计算时间得分（1-10分）</li>
+                    <li><strong>综合得分</strong>：相关性 × 0.6 + 时间 × 0.4，过滤相关性低于2分的新闻</li>
+                    <li><strong>优先级标注</strong>：🔥高(>20分)、⭐中(10-20分)、📋一般(5-10分)</li>
+                </ul>
+            </div>
+            
+            <div class="topic-item" style="border-left-color: #fbbc04;">
+                <div style="display:flex; justify-content:space-between; align-items:flex-start;">
+                    <h4 style="flex:1; margin:0;"><a href="http://finance.eastmoney.com/a/202604163707182526.html" target="_blank" style="color:var(--primary); text-decoration:none;" title="点击查看原文">59只股上午收盘涨停(附股)</a></h4>
+                    <span class="badge" style="background:#fbbc04; color:white; font-size:0.7rem;">⭐ 中</span>
+                </div>
+                <div class="topic-meta">
+                    <span class="badge badge-date">📅 2026-04-16 12:02:00</span>
+                    <span class="badge badge-group">📡 证券时报网</span>
+                    <span class="badge badge-score">🎯 17.5分</span>
+                </div>
+                <div style="margin:8px 0;"><span class="badge badge-keyword">世运电路</span><span class="badge badge-keyword">电子</span><span class="badge badge-keyword">603920</span></div>
+                <div class="content-wrapper">
+                    <div class="expandable-content" id="public-news-000" style="max-height: 200px; overflow-y: auto;">
+                        <div class="topic-content">两市涨停股一览 代码 简称 收盘价（元） 换手率（%） 涨停板封单（万股） 封单资金（万元） 行业 600666 奥瑞德 6.85 22.16 14046.38 96217.67 电子 603920 世运电路 58.86 1.74 1467.01 86348.07 电子 000815</div>
+                    </div>
+                    <button class="toggle-btn" onclick="toggleContent('public-news-000', this)">📖 展开全文</button>
+                </div>
+            </div>
+            <div class="topic-item" style="border-left-color: #fbbc04;">
+                <div style="display:flex; justify-content:space-between; align-items:flex-start;">
+                    <h4 style="flex:1; margin:0;"><a href="http://finance.eastmoney.com/a/202604093699644842.html" target="_blank" style="color:var(--primary); text-decoration:none;" title="点击查看原文">38.13亿元主力资金今日撤离电子板块</a></h4>
+                    <span class="badge" style="background:#fbbc04; color:white; font-size:0.7rem;">⭐ 中</span>
+                </div>
+                <div class="topic-meta">
+                    <span class="badge badge-date">📅 2026-04-09 16:44:00</span>
+                    <span class="badge badge-group">📡 证券时报网</span>
+                    <span class="badge badge-score">🎯 10.8分</span>
+                </div>
+                <div style="margin:8px 0;"><span class="badge badge-keyword">电子</span><span class="badge badge-keyword">603920</span></div>
+                <div class="content-wrapper">
+                    <div class="expandable-content" id="public-news-001" style="max-height: 200px; overflow-y: auto;">
+                        <div class="topic-content">8.14 52586.51 002636 金安国纪 10.00 8.69 33285.76 300077 国民技术 8.03 19.03 29245.54 601231 环旭电子 4.44 2.99 27581.39 002371 北方华创 1.91 1.28 26795.67 603920</div>
+                    </div>
+                    <button class="toggle-btn" onclick="toggleContent('public-news-001', this)">📖 展开全文</button>
+                </div>
+            </div>
+            <div class="topic-item" style="border-left-color: #fbbc04;">
+                <div style="display:flex; justify-content:space-between; align-items:flex-start;">
+                    <h4 style="flex:1; margin:0;"><a href="http://finance.eastmoney.com/a/202604133703330533.html" target="_blank" style="color:var(--primary); text-decoration:none;" title="点击查看原文">电子行业资金流出榜：东山精密等23股净流出资金超亿元</a></h4>
+                    <span class="badge" style="background:#fbbc04; color:white; font-size:0.7rem;">⭐ 中</span>
+                </div>
+                <div class="topic-meta">
+                    <span class="badge badge-date">📅 2026-04-13 22:27:00</span>
+                    <span class="badge badge-group">📡 证券时报网</span>
+                    <span class="badge badge-score">🎯 10.7分</span>
+                </div>
+                <div style="margin:8px 0;"><span class="badge badge-keyword">电子</span><span class="badge badge-keyword">603920</span></div>
+                <div class="content-wrapper">
+                    <div class="expandable-content" id="public-news-002" style="max-height: 200px; overflow-y: auto;">
+                        <div class="topic-content">72239.03 002463 沪电股份 0.40 3.93 -47772.27 688521 芯原股份 -3.56 4.37 -39433.43 300433 蓝思科技 -1.39 1.54 -35335.64 300857 协创数据 -0.12 6.28 -35005.32 603920</div>
+                    </div>
+                    <button class="toggle-btn" onclick="toggleContent('public-news-002', this)">📖 展开全文</button>
+                </div>
+            </div>
+            <div class="topic-item" style="border-left-color: #34a853;">
+                <div style="display:flex; justify-content:space-between; align-items:flex-start;">
+                    <h4 style="flex:1; margin:0;"><a href="http://finance.eastmoney.com/a/202604163707185768.html" target="_blank" style="color:var(--primary); text-decoration:none;" title="点击查看原文">1094只股短线走稳 站上五日均线</a></h4>
+                    <span class="badge" style="background:#34a853; color:white; font-size:0.7rem;">📋 一般</span>
+                </div>
+                <div class="topic-meta">
+                    <span class="badge badge-date">📅 2026-04-16 12:02:00</span>
+                    <span class="badge badge-group">📡 证券时报网</span>
+                    <span class="badge badge-score">🎯 9.7分</span>
+                </div>
+                <div style="margin:8px 0;"><span class="badge badge-keyword">603920</span></div>
+                <div class="content-wrapper">
+                    <div class="expandable-content" id="public-news-003" style="max-height: 200px; overflow-y: auto;">
+                        <div class="topic-content">9.63 0.64 83.42 88.72 6.35 002421 达实智能 9.85 5.83 2.73 2.90 6.15 600666 奥瑞德 9.95 22.16 6.46 6.85 6.10 688590 新致软件 8.47 5.87 14.38 15.24 5.98 603920</div>
+                    </div>
+                    <button class="toggle-btn" onclick="toggleContent('public-news-003', this)">📖 展开全文</button>
+                </div>
+            </div>
+            <div class="topic-item" style="border-left-color: #34a853;">
+                <div style="display:flex; justify-content:space-between; align-items:flex-start;">
+                    <h4 style="flex:1; margin:0;"><a href="http://finance.eastmoney.com/a/202604143704434750.html" target="_blank" style="color:var(--primary); text-decoration:none;" title="点击查看原文">PCB概念涨2.33%，主力资金净流入这些股</a></h4>
+                    <span class="badge" style="background:#34a853; color:white; font-size:0.7rem;">📋 一般</span>
+                </div>
+                <div class="topic-meta">
+                    <span class="badge badge-date">📅 2026-04-14 16:46:00</span>
+                    <span class="badge badge-group">📡 证券时报网</span>
+                    <span class="badge badge-score">🎯 8.9分</span>
+                </div>
+                <div style="margin:8px 0;"><span class="badge badge-keyword">603920</span></div>
+                <div class="content-wrapper">
+                    <div class="expandable-content" id="public-news-004" style="max-height: 200px; overflow-y: auto;">
+                        <div class="topic-content">-0.40 2.51 -2746.52 -6.03 300227 光韵达 -1.20 4.92 -2762.98 -10.45 301217 铜冠铜箔 0.07 6.34 -2814.33 -1.17 300446 航天智造 -1.01 5.27 -3119.63 -7.83 603920</div>
+                    </div>
+                    <button class="toggle-btn" onclick="toggleContent('public-news-004', this)">📖 展开全文</button>
+                </div>
+            </div>
+            <div class="topic-item" style="border-left-color: #34a853;">
+                <div style="display:flex; justify-content:space-between; align-items:flex-start;">
+                    <h4 style="flex:1; margin:0;"><a href="http://finance.eastmoney.com/a/202604133703330080.html" target="_blank" style="color:var(--primary); text-decoration:none;" title="点击查看原文">PCB概念涨1.68%，主力资金净流入102股</a></h4>
+                    <span class="badge" style="background:#34a853; color:white; font-size:0.7rem;">📋 一般</span>
+                </div>
+                <div class="topic-meta">
+                    <span class="badge badge-date">📅 2026-04-13 22:27:00</span>
+                    <span class="badge badge-group">📡 证券时报网</span>
+                    <span class="badge badge-score">🎯 8.9分</span>
+                </div>
+                <div style="margin:8px 0;"><span class="badge badge-keyword">603920</span></div>
+                <div class="content-wrapper">
+                    <div class="expandable-content" id="public-news-005" style="max-height: 200px; overflow-y: auto;">
+                        <div class="topic-content">15.77 -11530.80 -11.67 002975 博杰股份 -0.42 12.48 -12706.53 -10.77 688630 芯碁微装 -2.63 4.91 -14632.72 -9.39 000657 中钨高新 -1.29 4.39 -16886.09 -5.51 603920</div>
+                    </div>
+                    <button class="toggle-btn" onclick="toggleContent('public-news-005', this)">📖 展开全文</button>
+                </div>
+            </div>
+            <div class="topic-item" style="border-left-color: #34a853;">
+                <div style="display:flex; justify-content:space-between; align-items:flex-start;">
+                    <h4 style="flex:1; margin:0;"><a href="http://finance.eastmoney.com/a/202604083697829523.html" target="_blank" style="color:var(--primary); text-decoration:none;" title="点击查看原文">407只股中线走稳 站上半年线</a></h4>
+                    <span class="badge" style="background:#34a853; color:white; font-size:0.7rem;">📋 一般</span>
+                </div>
+                <div class="topic-meta">
+                    <span class="badge badge-date">📅 2026-04-08 13:01:00</span>
+                    <span class="badge badge-group">📡 证券时报网</span>
+                    <span class="badge badge-score">🎯 7.3分</span>
+                </div>
+                <div style="margin:8px 0;"><span class="badge badge-keyword">603920</span></div>
+                <div class="content-wrapper">
+                    <div class="expandable-content" id="public-news-006" style="max-height: 200px; overflow-y: auto;">
+                        <div class="topic-content">43.74 47.65 8.93 688031 星环科技 10.78 5.32 129.00 140.32 8.77 688603 天承科技 10.30 6.99 78.68 85.54 8.72 688536 思瑞浦 9.20 3.84 169.39 184.00 8.62 603920</div>
+                    </div>
+                    <button class="toggle-btn" onclick="toggleContent('public-news-006', this)">📖 展开全文</button>
+                </div>
+            </div>
+            <div class="topic-item" style="border-left-color: #34a853;">
+                <div style="display:flex; justify-content:space-between; align-items:flex-start;">
+                    <h4 style="flex:1; margin:0;"><a href="http://finance.eastmoney.com/a/202604083697706556.html" target="_blank" style="color:var(--primary); text-decoration:none;" title="点击查看原文">【盘中播报】360只个股突破半年线</a></h4>
+                    <span class="badge" style="background:#34a853; color:white; font-size:0.7rem;">📋 一般</span>
+                </div>
+                <div class="topic-meta">
+                    <span class="badge badge-date">📅 2026-04-08 10:48:00</span>
+                    <span class="badge badge-group">📡 证券时报网</span>
+                    <span class="badge badge-score">🎯 7.3分</span>
+                </div>
+                <div style="margin:8px 0;"><span class="badge badge-keyword">603920</span></div>
+                <div class="content-wrapper">
+                    <div class="expandable-content" id="public-news-007" style="max-height: 200px; overflow-y: auto;">
+                        <div class="topic-content">10.61 26.73 31.30 17.08 601002 晋亿实业 10.02 5.08 5.32 5.82 9.50 301181 标榜股份 9.31 2.02 40.17 43.78 8.98 301171 易点天下 13.43 9.59 43.74 47.56 8.73 603920</div>
+                    </div>
+                    <button class="toggle-btn" onclick="toggleContent('public-news-007', this)">📖 展开全文</button>
+                </div>
+            </div>
+            <div class="topic-item" style="border-left-color: #34a853;">
+                <div style="display:flex; justify-content:space-between; align-items:flex-start;">
+                    <h4 style="flex:1; margin:0;"><a href="http://finance.eastmoney.com/a/202604083698031890.html" target="_blank" style="color:var(--primary); text-decoration:none;" title="点击查看原文">520只股中线走稳 站上半年线</a></h4>
+                    <span class="badge" style="background:#34a853; color:white; font-size:0.7rem;">📋 一般</span>
+                </div>
+                <div class="topic-meta">
+                    <span class="badge badge-date">📅 2026-04-08 15:55:00</span>
+                    <span class="badge badge-group">📡 证券时报网</span>
+                    <span class="badge badge-score">🎯 7.3分</span>
+                </div>
+                <div style="margin:8px 0;"><span class="badge badge-keyword">603920</span></div>
+                <div class="content-wrapper">
+                    <div class="expandable-content" id="public-news-008" style="max-height: 200px; overflow-y: auto;">
+                        <div class="topic-content">16.54 10.67 11.64 9.10 300418 昆仑万维 10.97 7.18 48.03 52.40 9.09 688055 龙腾光电 9.28 1.05 3.89 4.24 8.90 300785 值得买 12.21 16.37 48.22 52.49 8.86 603920</div>
+                    </div>
+                    <button class="toggle-btn" onclick="toggleContent('public-news-008', this)">📖 展开全文</button>
+                </div>
+            </div>
+            <div class="topic-item" style="border-left-color: #34a853;">
+                <div style="display:flex; justify-content:space-between; align-items:flex-start;">
+                    <h4 style="flex:1; margin:0;"><a href="http://finance.eastmoney.com/a/202604033694653077.html" target="_blank" style="color:var(--primary); text-decoration:none;" title="点击查看原文">今日盘中突破半年线个股</a></h4>
+                    <span class="badge" style="background:#34a853; color:white; font-size:0.7rem;">📋 一般</span>
+                </div>
+                <div class="topic-meta">
+                    <span class="badge badge-date">📅 2026-04-03 10:40:00</span>
+                    <span class="badge badge-group">📡 证券时报网</span>
+                    <span class="badge badge-score">🎯 7.3分</span>
+                </div>
+                <div style="margin:8px 0;"><span class="badge badge-keyword">603920</span></div>
+                <div class="content-wrapper">
+                    <div class="expandable-content" id="public-news-009" style="max-height: 200px; overflow-y: auto;">
+                        <div class="topic-content">2.56 0.44 20.79 20.85 0.30 688045 必易微 0.84 1.39 43.26 43.39 0.30 603193 润本股份 4.45 5.18 24.57 24.64 0.27 605365 立达信 1.84 0.72 20.48 20.53 0.23 603920</div>
+                    </div>
+                    <button class="toggle-btn" onclick="toggleContent('public-news-009', this)">📖 展开全文</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Recent Topics -->
+        <div class="topics-section">
+            <div class="section-title">💬 最新讨论动态（知识星球）</div>
+            
+            <div class="topic-item">
+                <h4>【天风电子】世运电路：锁定云端机遇，多赛道成长路线清晰
+
+🥇# LPU核心卡位：核心布局壁垒+体量弹性充足
+
+世运电路为...</h4>
+                <div class="topic-meta">
+                    <span class="badge badge-date">📅 2026-04-09</span>
+                    <span class="badge badge-group">📡 前沿信息收录</span>
+                </div>
+                <div class="content-wrapper">
+                    <div class="expandable-content" id="zsxq-topic-000" style="max-height: 250px; overflow-y: auto;">
+                        <div class="topic-content">【天风电子】世运电路：锁定云端机遇，多赛道成长路线清晰
+
+🥇# LPU核心卡位：核心布局壁垒+体量弹性充足
+
+世运电路为LPU核心标的，依托为T公司Dojo超算积累的背部供电架构与深度埋嵌核心技术能力，精准适配LPU核心需求，在赛道中占据关键地， 背部供电方案为核心产业机遇。公司作为PCB板块LPU...</div>
+                    </div>
+                    <button class="toggle-btn" onclick="toggleContent('zsxq-topic-000', this)">📖 展开全文</button>
+                </div>
+            </div>
+            <div class="topic-item">
+                <h4>世运电路更新
+
+公司近期成功进入谷歌算力供应链，成为其26+26层UBB方案的供应商。与此同时，公司还为英伟达基于Fey...</h4>
+                <div class="topic-meta">
+                    <span class="badge badge-date">📅 2026-04-09</span>
+                    <span class="badge badge-group">📡 runrun的知与行</span>
+                </div>
+                <div class="content-wrapper">
+                    <div class="expandable-content" id="zsxq-topic-001" style="max-height: 250px; overflow-y: auto;">
+                        <div class="topic-content">世运电路更新
+
+公司近期成功进入谷歌算力供应链，成为其26+26层UBB方案的供应商。与此同时，公司还为英伟达基于Feynman架构的LPU方案开发配套的垂直供电PCB，进一步强化在算力硬件领域的布局，形成“谷歌+特斯拉”双核心客户驱动的发展格局。
+
+2025年第四季度至2026年第一季度，受上游覆...</div>
+                    </div>
+                    <button class="toggle-btn" onclick="toggleContent('zsxq-topic-001', this)">📖 展开全文</button>
+                </div>
+            </div>
+            <div class="topic-item">
+                <h4>【长江电新】福斯特：电材公司新增世运电路增资，看好第二增长曲线落地
+
+事件：福斯特控股子公司杭州福斯特电子材料有限公司计...</h4>
+                <div class="topic-meta">
+                    <span class="badge badge-date">📅 2026-04-08</span>
+                    <span class="badge badge-group">📡 前沿信息收录</span>
+                </div>
+                <div class="content-wrapper">
+                    <div class="expandable-content" id="zsxq-topic-002" style="max-height: 250px; overflow-y: auto;">
+                        <div class="topic-content">【长江电新】福斯特：电材公司新增世运电路增资，看好第二增长曲线落地
+
+事件：福斯特控股子公司杭州福斯特电子材料有限公司计划增资扩股，原拟参与认缴股东管进艳退出，其原拟认缴出资额全部由江门市世远股权投资合伙企业（有限合伙）认缴，该合伙企业大股东是世运电路，其他各投资方拟认缴的增资出资额不变。
+
+1、本...</div>
+                    </div>
+                    <button class="toggle-btn" onclick="toggleContent('zsxq-topic-002', this)">📖 展开全文</button>
+                </div>
+            </div>
+            <div class="topic-item">
+                <h4>【PCB概念反复活跃 广合科技等多股涨停】财联社4月8日电，PCB概念反复活跃，广合科技、依顿电子封涨停，此前世运电路、...</h4>
+                <div class="topic-meta">
+                    <span class="badge badge-date">📅 2026-04-08</span>
+                    <span class="badge badge-group">📡 前沿信息收录</span>
+                </div>
+                <div class="content-wrapper">
+                    <div class="expandable-content" id="zsxq-topic-003" style="max-height: 250px; overflow-y: auto;">
+                        <div class="topic-content">【PCB概念反复活跃 广合科技等多股涨停】财联社4月8日电，PCB概念反复活跃，广合科技、依顿电子封涨停，此前世运电路、超颖电子涨停，迅捷兴、芯碁微装、莱特光电、同宇新材、民爆光电涨超10%，深南电路、奥士康、沪电股份逼近涨停。消息面上，4月3日，CCL龙头建滔积层板发函，板料及pp半固化片价格统一...</div>
+                    </div>
+                    <button class="toggle-btn" onclick="toggleContent('zsxq-topic-003', this)">📖 展开全文</button>
+                </div>
+            </div>
+            <div class="topic-item">
+                <h4>【天风电子】世运电路：GTC大会在即关键节点，建议重点关注公司云侧机遇
+
+🥇# LPU核心卡位：核心布局壁垒+体量弹性充...</h4>
+                <div class="topic-meta">
+                    <span class="badge badge-date">📅 2026-03-11</span>
+                    <span class="badge badge-group">📡 前沿信息收录</span>
+                </div>
+                <div class="content-wrapper">
+                    <div class="expandable-content" id="zsxq-topic-004" style="max-height: 250px; overflow-y: auto;">
+                        <div class="topic-content">【天风电子】世运电路：GTC大会在即关键节点，建议重点关注公司云侧机遇
+
+🥇# LPU核心卡位：核心布局壁垒+体量弹性充足
+
+世运电路为LPU核心标的，依托为T公司Dojo超算积累的背部供电架构与深度埋嵌核心技术能力，精准适配LPU核心需求，在赛道中占据关键地， 背部供电方案为核心产业机遇。公司作为...</div>
+                    </div>
+                    <button class="toggle-btn" onclick="toggleContent('zsxq-topic-004', this)">📖 展开全文</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Investment Decision -->
+        <div class="topics-section">
+            <div class="section-title">🎯 最终投资决策</div>
+            <div class="topic-item" style="border-left-color: #fbbc04; background: #fff8e1;">
+                <h4>投资建议: 观望</h4>
+                <div class="topic-content">
+                    <p><strong>入场区间:</strong> 待定 &nbsp;|&nbsp; <strong>目标价位:</strong> 待定 &nbsp;|&nbsp; <strong>止损:</strong> 待定</p>
+                    <p>详细分析请查看会话目录下的 07_final_decision.md 及各 Agent 报告。</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="footer">
+        <p>🏦 金融分析师多Agent系统 | 本报告仅供参考，不构成投资建议 | 投资有风险，入市需谨慎</p>
+        <p style="margin-top: 8px; font-size: 0.75rem;">生成时间: 2026-04-16 15:48:50 | 自动刷新间隔: 10 秒 | 当前状态: 实时监控中</p>
+    </div>
+</body>
+</html>
